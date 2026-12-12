@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Energy Waste Hunt USM</title>
-<meta name="claude:search" content="A bilingual (Malay and English) hidden-object game for a student exhibition about saving electricity. Players register, then have one minute to tap 15 energy-wasting habits hidden in an illustrated dormitory room or house, earn a tiered reward and title, learn a tip for each habit, take an energy-saving pledge and get a certificate. It has a top-ten leaderboard, a residential-college ranking and a crew panel that exports participant records, in purple and gold.">
+<meta name="claude:search" content="A bilingual (Malay and English) hidden-object game for a student exhibition about saving electricity. Players play solo or challenge a friend, have one minute to tap 15 energy-wasting habits hidden in an illustrated dormitory room or house, and fix each one while a live power meter drops; quick streaks earn bonus time. They earn a tiered reward and title, learn a tip for each habit, take a pledge and get a certificate. It has a leaderboard, a residential-college ranking and a crew panel that exports records, in purple and gold.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -136,9 +136,6 @@ body.side .swrap{margin:0}
 .big small{font-size:.35em;color:var(--mut)}
 .titleTag{display:inline-block;background:var(--p);color:#fff;border-radius:999px;padding:8px 20px;font-weight:700;font-size:20px;margin:12px 0}
 .prize{font-size:22px;font-weight:700;margin:6px 0}
-.claim{margin:18px auto;background:#fff;border:3px dashed var(--g);border-radius:16px;padding:14px;max-width:460px}
-.claim .code{font-size:34px;font-weight:800;letter-spacing:3px;color:var(--p2);white-space:nowrap}
-.claim .who{font-weight:600}
 /* learn */
 .learn{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;max-width:1300px;margin:0 auto}
 .learn .stage{max-width:none}
@@ -153,7 +150,35 @@ body.side .swrap{margin:0}
 /* pledge + cert */
 .habits{display:grid;gap:6px;margin:12px 0}
 .pledgeText{font-size:20px;font-weight:600;color:var(--p2);background:var(--p3);border-radius:14px;padding:16px}
-#certImg{width:100%;max-width:900px;display:block;margin:0 auto 16px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.15)}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 10px}
+.duelNote{margin:0 0 14px}
+fieldset.pl{border:2px solid var(--line);border-radius:16px;padding:12px 16px 2px;margin:0 0 14px;background:#fff}
+fieldset.pl legend{font-weight:700;color:var(--p);padding:0 6px}
+.solo fieldset.pl{border:0;padding:0;background:none}.solo fieldset.pl legend{display:none}
+.hud{flex-wrap:wrap;row-gap:6px}
+.meter{flex-basis:100%;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--p2)}
+.meter svg{flex:none}
+.mbar{flex:1;height:10px;border-radius:5px;background:#e6f3ec;overflow:hidden;min-width:50px}
+.mbar i{display:block;height:100%;width:100%;transition:width .3s,background .3s}
+#mTxt{white-space:nowrap;font-variant-numeric:tabular-nums}
+body.side .meter{flex-direction:column;align-items:stretch;gap:4px;font-size:12px;text-align:center}
+body.side #mTxt{white-space:normal}body.side .meter svg{align-self:center}
+.tint{position:absolute;inset:0;pointer-events:none;transition:background .5s,box-shadow .5s}
+.dim{fill:url(#dimG)}
+.fixlab rect{fill:var(--ok);stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
+.fixlab text{fill:#fff;font:800 19px Poppins,system-ui,sans-serif;letter-spacing:.5px}
+.pop.combo{font-size:clamp(30px,6vw,60px);color:var(--g);text-shadow:0 3px 0 var(--p2),0 0 18px rgba(0,0,0,.35);animation-duration:1.3s;white-space:nowrap}
+.turnName{font-size:clamp(36px,7vw,64px);color:var(--p);margin:8px 0 12px}
+.facts p{margin:4px 0;font-weight:600;color:var(--p2)}.facts p:empty{display:none}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+.pc{position:relative;background:#fff;border:2px solid var(--line);border-radius:18px;padding:20px 16px 12px}
+.pc.win{border-color:var(--g);background:#fffaf0;box-shadow:0 6px 0 rgba(245,179,1,.35)}
+.pc .pn{display:block;font-size:22px;overflow-wrap:anywhere}
+.pc .big{font-size:clamp(48px,9vw,84px);margin-top:6px}
+.pc .titleTag{font-size:16px;padding:6px 14px;margin:10px 0 4px}.pc .prize{font-size:18px}
+.wtag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--g);color:var(--p2);font-weight:800;border-radius:999px;padding:4px 14px;font-size:14px;white-space:nowrap}
+.certItem{margin-bottom:26px}.certImg{width:100%;max-width:900px;display:block;margin:0 auto 12px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.15)}
+@media (max-width:600px){.duo{grid-template-columns:1fr}.meter{font-size:13px}}
 /* admin */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
 .stat{background:var(--p3);border-radius:14px;padding:14px}.stat b{display:block;font-size:30px;color:var(--p)}.stat span{font-size:14px}
@@ -194,13 +219,13 @@ td button{border:0;background:none;color:var(--bad);cursor:pointer;min-height:36
         <button class="mapcard" data-map="dorm"><img src="assets/dorm.jpg" alt=""><div><strong data-t="mapDorm"></strong><span data-t="mapDormSub"></span></div></button>
         <button class="mapcard" data-map="house"><img src="assets/house.jpg" alt=""><div><strong data-t="mapHouse"></strong><span data-t="mapHouseSub"></span></div></button>
       </div>
-      <div class="row"><button class="btn" id="startBtn" data-t="start"></button>
+      <div class="row"><button class="btn" id="startBtn" data-t="start"></button><button class="btn alt" id="duelBtn" data-t="startDuel"></button>
         <div class="chips"><span class="chip"><b id="cPlayers">0</b> <span data-t="players"></span></span><span class="chip"><b id="cPledges">0</b> <span data-t="pledges"></span></span></div></div>
     </div>
     <aside class="qrside"><div class="qr"><strong data-t="qrTitle"></strong><span data-t="qrSub"></span><div id="qrBox"><svg viewBox="0 0 37 37" role="img" aria-label="QR"><rect width="37" height="37" fill="#fff"/><path d="M2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM5,2h1v1h-1zM6,2h1v1h-1zM7,2h1v1h-1zM8,2h1v1h-1zM11,2h1v1h-1zM12,2h1v1h-1zM13,2h1v1h-1zM18,2h1v1h-1zM19,2h1v1h-1zM20,2h1v1h-1zM21,2h1v1h-1zM22,2h1v1h-1zM24,2h1v1h-1zM25,2h1v1h-1zM28,2h1v1h-1zM29,2h1v1h-1zM30,2h1v1h-1zM31,2h1v1h-1zM32,2h1v1h-1zM33,2h1v1h-1zM34,2h1v1h-1zM2,3h1v1h-1zM8,3h1v1h-1zM12,3h1v1h-1zM14,3h1v1h-1zM17,3h1v1h-1zM20,3h1v1h-1zM22,3h1v1h-1zM23,3h1v1h-1zM26,3h1v1h-1zM28,3h1v1h-1zM34,3h1v1h-1zM2,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM8,4h1v1h-1zM10,4h1v1h-1zM11,4h1v1h-1zM14,4h1v1h-1zM16,4h1v1h-1zM18,4h1v1h-1zM20,4h1v1h-1zM22,4h1v1h-1zM23,4h1v1h-1zM24,4h1v1h-1zM25,4h1v1h-1zM28,4h1v1h-1zM30,4h1v1h-1zM31,4h1v1h-1zM32,4h1v1h-1zM34,4h1v1h-1zM2,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM10,5h1v1h-1zM11,5h1v1h-1zM13,5h1v1h-1zM14,5h1v1h-1zM19,5h1v1h-1zM21,5h1v1h-1zM25,5h1v1h-1zM28,5h1v1h-1zM30,5h1v1h-1zM31,5h1v1h-1zM32,5h1v1h-1zM34,5h1v1h-1zM2,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM10,6h1v1h-1zM11,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM17,6h1v1h-1zM18,6h1v1h-1zM19,6h1v1h-1zM21,6h1v1h-1zM22,6h1v1h-1zM25,6h1v1h-1zM28,6h1v1h-1zM30,6h1v1h-1zM31,6h1v1h-1zM32,6h1v1h-1zM34,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM10,7h1v1h-1zM12,7h1v1h-1zM13,7h1v1h-1zM15,7h1v1h-1zM16,7h1v1h-1zM19,7h1v1h-1zM22,7h1v1h-1zM28,7h1v1h-1zM34,7h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM4,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h1v1h-1zM22,8h1v1h-1zM24,8h1v1h-1zM26,8h1v1h-1zM28,8h1v1h-1zM29,8h1v1h-1zM30,8h1v1h-1zM31,8h1v1h-1zM32,8h1v1h-1zM33,8h1v1h-1zM34,8h1v1h-1zM10,9h1v1h-1zM11,9h1v1h-1zM12,9h1v1h-1zM14,9h1v1h-1zM16,9h1v1h-1zM18,9h1v1h-1zM20,9h1v1h-1zM22,9h1v1h-1zM23,9h1v1h-1zM25,9h1v1h-1zM2,10h1v1h-1zM4,10h1v1h-1zM5,10h1v1h-1zM6,10h1v1h-1zM7,10h1v1h-1zM8,10h1v1h-1zM11,10h1v1h-1zM12,10h1v1h-1zM13,10h1v1h-1zM14,10h1v1h-1zM15,10h1v1h-1zM16,10h1v1h-1zM19,10h1v1h-1zM21,10h1v1h-1zM24,10h1v1h-1zM26,10h1v1h-1zM28,10h1v1h-1zM29,10h1v1h-1zM30,10h1v1h-1zM31,10h1v1h-1zM32,10h1v1h-1zM2,11h1v1h-1zM5,11h1v1h-1zM6,11h1v1h-1zM10,11h1v1h-1zM13,11h1v1h-1zM15,11h1v1h-1zM20,11h1v1h-1zM21,11h1v1h-1zM25,11h1v1h-1zM28,11h1v1h-1zM29,11h1v1h-1zM31,11h1v1h-1zM32,11h1v1h-1zM33,11h1v1h-1zM34,11h1v1h-1zM2,12h1v1h-1zM4,12h1v1h-1zM8,12h1v1h-1zM11,12h1v1h-1zM12,12h1v1h-1zM15,12h1v1h-1zM16,12h1v1h-1zM17,12h1v1h-1zM23,12h1v1h-1zM24,12h1v1h-1zM27,12h1v1h-1zM28,12h1v1h-1zM30,12h1v1h-1zM32,12h1v1h-1zM33,12h1v1h-1zM3,13h1v1h-1zM6,13h1v1h-1zM7,13h1v1h-1zM9,13h1v1h-1zM11,13h1v1h-1zM13,13h1v1h-1zM15,13h1v1h-1zM18,13h1v1h-1zM23,13h1v1h-1zM24,13h1v1h-1zM26,13h1v1h-1zM27,13h1v1h-1zM28,13h1v1h-1zM30,13h1v1h-1zM31,13h1v1h-1zM32,13h1v1h-1zM2,14h1v1h-1zM5,14h1v1h-1zM6,14h1v1h-1zM8,14h1v1h-1zM10,14h1v1h-1zM11,14h1v1h-1zM12,14h1v1h-1zM14,14h1v1h-1zM16,14h1v1h-1zM18,14h1v1h-1zM19,14h1v1h-1zM24,14h1v1h-1zM26,14h1v1h-1zM27,14h1v1h-1zM29,14h1v1h-1zM30,14h1v1h-1zM31,14h1v1h-1zM34,14h1v1h-1zM2,15h1v1h-1zM4,15h1v1h-1zM5,15h1v1h-1zM6,15h1v1h-1zM9,15h1v1h-1zM10,15h1v1h-1zM17,15h1v1h-1zM20,15h1v1h-1zM21,15h1v1h-1zM23,15h1v1h-1zM24,15h1v1h-1zM25,15h1v1h-1zM28,15h1v1h-1zM29,15h1v1h-1zM31,15h1v1h-1zM32,15h1v1h-1zM33,15h1v1h-1zM34,15h1v1h-1zM2,16h1v1h-1zM4,16h1v1h-1zM6,16h1v1h-1zM7,16h1v1h-1zM8,16h1v1h-1zM9,16h1v1h-1zM10,16h1v1h-1zM11,16h1v1h-1zM12,16h1v1h-1zM14,16h1v1h-1zM17,16h1v1h-1zM18,16h1v1h-1zM22,16h1v1h-1zM23,16h1v1h-1zM26,16h1v1h-1zM27,16h1v1h-1zM28,16h1v1h-1zM30,16h1v1h-1zM31,16h1v1h-1zM32,16h1v1h-1zM33,16h1v1h-1zM3,17h1v1h-1zM4,17h1v1h-1zM5,17h1v1h-1zM6,17h1v1h-1zM13,17h1v1h-1zM14,17h1v1h-1zM16,17h1v1h-1zM17,17h1v1h-1zM22,17h1v1h-1zM23,17h1v1h-1zM24,17h1v1h-1zM25,17h1v1h-1zM26,17h1v1h-1zM27,17h1v1h-1zM28,17h1v1h-1zM30,17h1v1h-1zM31,17h1v1h-1zM32,17h1v1h-1zM2,18h1v1h-1zM4,18h1v1h-1zM5,18h1v1h-1zM8,18h1v1h-1zM9,18h1v1h-1zM11,18h1v1h-1zM12,18h1v1h-1zM13,18h1v1h-1zM15,18h1v1h-1zM16,18h1v1h-1zM17,18h1v1h-1zM19,18h1v1h-1zM22,18h1v1h-1zM24,18h1v1h-1zM26,18h1v1h-1zM27,18h1v1h-1zM29,18h1v1h-1zM30,18h1v1h-1zM34,18h1v1h-1zM2,19h1v1h-1zM6,19h1v1h-1zM7,19h1v1h-1zM9,19h1v1h-1zM11,19h1v1h-1zM12,19h1v1h-1zM13,19h1v1h-1zM16,19h1v1h-1zM18,19h1v1h-1zM19,19h1v1h-1zM21,19h1v1h-1zM23,19h1v1h-1zM25,19h1v1h-1zM28,19h1v1h-1zM29,19h1v1h-1zM31,19h1v1h-1zM32,19h1v1h-1zM34,19h1v1h-1zM2,20h1v1h-1zM3,20h1v1h-1zM4,20h1v1h-1zM6,20h1v1h-1zM7,20h1v1h-1zM8,20h1v1h-1zM11,20h1v1h-1zM14,20h1v1h-1zM17,20h1v1h-1zM18,20h1v1h-1zM19,20h1v1h-1zM22,20h1v1h-1zM24,20h1v1h-1zM27,20h1v1h-1zM29,20h1v1h-1zM30,20h1v1h-1zM32,20h1v1h-1zM33,20h1v1h-1zM2,21h1v1h-1zM4,21h1v1h-1zM6,21h1v1h-1zM12,21h1v1h-1zM14,21h1v1h-1zM15,21h1v1h-1zM16,21h1v1h-1zM17,21h1v1h-1zM18,21h1v1h-1zM20,21h1v1h-1zM21,21h1v1h-1zM22,21h1v1h-1zM23,21h1v1h-1zM24,21h1v1h-1zM27,21h1v1h-1zM29,21h1v1h-1zM30,21h1v1h-1zM31,21h1v1h-1zM32,21h1v1h-1zM3,22h1v1h-1zM4,22h1v1h-1zM7,22h1v1h-1zM8,22h1v1h-1zM9,22h1v1h-1zM10,22h1v1h-1zM11,22h1v1h-1zM12,22h1v1h-1zM16,22h1v1h-1zM17,22h1v1h-1zM19,22h1v1h-1zM24,22h1v1h-1zM25,22h1v1h-1zM27,22h1v1h-1zM29,22h1v1h-1zM30,22h1v1h-1zM31,22h1v1h-1zM33,22h1v1h-1zM2,23h1v1h-1zM3,23h1v1h-1zM6,23h1v1h-1zM12,23h1v1h-1zM15,23h1v1h-1zM16,23h1v1h-1zM17,23h1v1h-1zM18,23h1v1h-1zM21,23h1v1h-1zM22,23h1v1h-1zM23,23h1v1h-1zM25,23h1v1h-1zM28,23h1v1h-1zM32,23h1v1h-1zM34,23h1v1h-1zM2,24h1v1h-1zM6,24h1v1h-1zM8,24h1v1h-1zM10,24h1v1h-1zM14,24h1v1h-1zM24,24h1v1h-1zM33,24h1v1h-1zM2,25h1v1h-1zM9,25h1v1h-1zM11,25h1v1h-1zM12,25h1v1h-1zM13,25h1v1h-1zM15,25h1v1h-1zM16,25h1v1h-1zM18,25h1v1h-1zM20,25h1v1h-1zM22,25h1v1h-1zM23,25h1v1h-1zM27,25h1v1h-1zM29,25h1v1h-1zM30,25h1v1h-1zM32,25h1v1h-1zM33,25h1v1h-1zM2,26h1v1h-1zM7,26h1v1h-1zM8,26h1v1h-1zM10,26h1v1h-1zM12,26h1v1h-1zM13,26h1v1h-1zM16,26h1v1h-1zM19,26h1v1h-1zM22,26h1v1h-1zM24,26h1v1h-1zM26,26h1v1h-1zM27,26h1v1h-1zM28,26h1v1h-1zM29,26h1v1h-1zM30,26h1v1h-1zM34,26h1v1h-1zM10,27h1v1h-1zM12,27h1v1h-1zM13,27h1v1h-1zM14,27h1v1h-1zM15,27h1v1h-1zM18,27h1v1h-1zM20,27h1v1h-1zM21,27h1v1h-1zM23,27h1v1h-1zM24,27h1v1h-1zM26,27h1v1h-1zM30,27h1v1h-1zM32,27h1v1h-1zM33,27h1v1h-1zM34,27h1v1h-1zM2,28h1v1h-1zM3,28h1v1h-1zM4,28h1v1h-1zM5,28h1v1h-1zM6,28h1v1h-1zM7,28h1v1h-1zM8,28h1v1h-1zM11,28h1v1h-1zM13,28h1v1h-1zM14,28h1v1h-1zM16,28h1v1h-1zM17,28h1v1h-1zM22,28h1v1h-1zM23,28h1v1h-1zM25,28h1v1h-1zM26,28h1v1h-1zM28,28h1v1h-1zM30,28h1v1h-1zM32,28h1v1h-1zM33,28h1v1h-1zM2,29h1v1h-1zM8,29h1v1h-1zM10,29h1v1h-1zM11,29h1v1h-1zM12,29h1v1h-1zM13,29h1v1h-1zM14,29h1v1h-1zM15,29h1v1h-1zM16,29h1v1h-1zM20,29h1v1h-1zM23,29h1v1h-1zM24,29h1v1h-1zM25,29h1v1h-1zM26,29h1v1h-1zM30,29h1v1h-1zM31,29h1v1h-1zM32,29h1v1h-1zM33,29h1v1h-1zM2,30h1v1h-1zM4,30h1v1h-1zM5,30h1v1h-1zM6,30h1v1h-1zM8,30h1v1h-1zM10,30h1v1h-1zM11,30h1v1h-1zM15,30h1v1h-1zM19,30h1v1h-1zM20,30h1v1h-1zM21,30h1v1h-1zM22,30h1v1h-1zM24,30h1v1h-1zM26,30h1v1h-1zM27,30h1v1h-1zM28,30h1v1h-1zM29,30h1v1h-1zM30,30h1v1h-1zM31,30h1v1h-1zM34,30h1v1h-1zM2,31h1v1h-1zM4,31h1v1h-1zM5,31h1v1h-1zM6,31h1v1h-1zM8,31h1v1h-1zM10,31h1v1h-1zM11,31h1v1h-1zM12,31h1v1h-1zM13,31h1v1h-1zM16,31h1v1h-1zM17,31h1v1h-1zM19,31h1v1h-1zM20,31h1v1h-1zM21,31h1v1h-1zM22,31h1v1h-1zM23,31h1v1h-1zM24,31h1v1h-1zM25,31h1v1h-1zM26,31h1v1h-1zM27,31h1v1h-1zM30,31h1v1h-1zM31,31h1v1h-1zM33,31h1v1h-1zM34,31h1v1h-1zM2,32h1v1h-1zM4,32h1v1h-1zM5,32h1v1h-1zM6,32h1v1h-1zM8,32h1v1h-1zM10,32h1v1h-1zM11,32h1v1h-1zM12,32h1v1h-1zM14,32h1v1h-1zM17,32h1v1h-1zM18,32h1v1h-1zM20,32h1v1h-1zM22,32h1v1h-1zM28,32h1v1h-1zM29,32h1v1h-1zM2,33h1v1h-1zM8,33h1v1h-1zM12,33h1v1h-1zM14,33h1v1h-1zM16,33h1v1h-1zM18,33h1v1h-1zM21,33h1v1h-1zM23,33h1v1h-1zM27,33h1v1h-1zM28,33h1v1h-1zM30,33h1v1h-1zM31,33h1v1h-1zM32,33h1v1h-1zM2,34h1v1h-1zM3,34h1v1h-1zM4,34h1v1h-1zM5,34h1v1h-1zM6,34h1v1h-1zM7,34h1v1h-1zM8,34h1v1h-1zM10,34h1v1h-1zM11,34h1v1h-1zM12,34h1v1h-1zM15,34h1v1h-1zM18,34h1v1h-1zM19,34h1v1h-1zM24,34h1v1h-1zM25,34h1v1h-1zM26,34h1v1h-1zM28,34h1v1h-1zM29,34h1v1h-1zM33,34h1v1h-1z" fill="#2c0f4a"/></svg></div><div class="tag" data-t="tagline"></div></div></aside>
   </div></div>
   <div class="band"><div class="wrap grid2">
-    <div class="card"><h2 data-t="how"></h2><ol class="steps"><li data-t="step1"></li><li data-t="step2"></li><li data-t="step3"></li><li data-t="step4"></li></ol></div>
+    <div class="card"><h2 data-t="how"></h2><ol class="steps"><li data-t="step1"></li><li data-t="step2"></li><li data-t="step3"></li><li data-t="step4"></li><li data-t="step5"></li></ol></div>
     <div class="card"><h2 data-t="rewards"></h2><div class="tiers" id="tierList"></div></div>
   </div></div>
   <div class="band" style="padding-top:0"><div class="wrap grid2">
@@ -215,13 +240,11 @@ td button{border:0;background:none;color:var(--bad);cursor:pointer;min-height:36
     </div></div></div>
 </section>
 
-<section class="screen band" id="reg" hidden><form class="formwrap" id="regForm" novalidate>
+<section class="screen band" id="reg" hidden><form class="formwrap solo" id="regForm" novalidate>
   <h1 data-t="regTitle"></h1>
-  <label class="f"><span data-t="name"></span><input id="fName" autocomplete="name" maxlength="60" required></label>
-  <label class="f"><span data-t="matric"></span><input id="fMatric" maxlength="12" autocapitalize="characters" inputmode="text" required></label>
-  <div class="f" style="font-weight:600;margin-bottom:14px"><span data-t="cat"></span><div class="seg" id="fCat">
-    <button type="button" data-v="stu" aria-pressed="true" data-t="catStu"></button><button type="button" data-v="lec" aria-pressed="false" data-t="catLec"></button><button type="button" data-v="staff" aria-pressed="false" data-t="catStaff"></button><button type="button" data-v="vis" aria-pressed="false" data-t="catVis"></button></div></div>
-  <label class="f"><span data-t="desaLabel"></span><select id="fDesa"></select></label>
+  <div class="seg two" id="fMode"><button type="button" data-v="solo" aria-pressed="true" data-t="modeSolo"></button><button type="button" data-v="duel" aria-pressed="false" data-t="modeDuel"></button></div>
+  <p class="note duelNote" data-t="duelNote"></p>
+  <div id="plWrap"></div>
   <label class="check"><input type="checkbox" id="fConsent" checked><span data-t="consent"></span></label>
   <p class="note" data-t="privacy"></p>
   <p class="err" id="regErr" role="alert"></p>
@@ -237,25 +260,43 @@ td button{border:0;background:none;color:var(--bad);cursor:pointer;min-height:36
   <button type="button" class="btn ghost" data-go="reg" data-t="back"></button>
 </div></section>
 
+<section class="screen band" id="turn" hidden><div class="result">
+  <p class="kick" style="color:var(--p);font-size:18px" id="tRoom"></p>
+  <p style="margin:0;font-weight:600" data-t="turnOf"></p>
+  <h1 class="turnName" id="tName"></h1>
+  <p id="tMsg" style="font-size:18px"></p>
+  <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="tGo" data-t="imReady"></button></div>
+</div></section>
+
 <section class="screen" id="game" hidden>
-  <div class="hud"><span class="room" id="hRoom"></span><span class="timer" id="hTime">60</span><span class="count"><span id="hFound">0</span>/15</span><button class="btn small alt" id="finishBtn" data-t="finish"></button></div>
+  <div class="hud"><span class="room" id="hRoom"></span><span class="timer" id="hTime">60</span><span class="count"><span id="hFound">0</span>/15</span><button class="btn small alt" id="finishBtn" data-t="finish"></button>
+    <div class="meter"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#f5b301" stroke="#2c0f4a" stroke-width="1.6" stroke-linejoin="round"/></svg><span data-t="meterLbl"></span><div class="mbar"><i id="mBar"></i></div><span id="mTxt"></span></div></div>
   <div class="tbar"><i id="hBar" style="width:100%"></i></div>
-  <div class="swrap" id="swrap"><div class="stage" id="stage"><img id="gImg" alt=""><svg id="gSvg" viewBox="0 0 1024 765" preserveAspectRatio="none"></svg></div><div class="cover" id="cover" hidden></div></div>
+  <div class="swrap" id="swrap"><div class="stage" id="stage"><img id="gImg" alt=""><div class="tint" id="gTint"></div><svg id="gSvg" viewBox="0 0 1024 765" preserveAspectRatio="none"></svg></div><div class="cover" id="cover" hidden></div></div>
 </section>
 
 <section class="screen band" id="result" hidden><div class="result">
   <p class="kick" style="color:var(--p);font-size:18px" id="rHead"></p>
-  <p style="margin:0;font-weight:600" data-t="yourScore"></p>
+  <p style="margin:0;font-weight:600" id="rWho"></p>
   <div class="big"><span id="rScore">0</span><small>/15</small></div>
   <div class="titleTag" id="rTitle"></div>
   <div class="prize" id="rPrize"></div>
   <p id="rRank" class="note"></p>
-  <div class="claim"><div class="note" data-t="claimCode"></div><div class="code" id="rCode"></div><div class="who" id="rWho"></div><div class="note" data-t="claimHint"></div></div>
-  <div class="row" style="justify-content:center"><button class="btn" id="toLearn" data-t="seeLearn"></button></div>
+  <div class="facts"><p id="rWaste"></p><p id="rCombo"></p></div>
+  <p class="note" data-t="showCrew"></p>
+  <div class="row" style="justify-content:center"><button class="btn" data-learn data-t="seeLearn"></button></div>
+</div></section>
+
+<section class="screen band" id="duel" hidden><div class="result" style="max-width:920px">
+  <p class="kick" style="color:var(--p);font-size:18px" id="dRoom"></p>
+  <h1 class="turnName" id="dWin"></h1>
+  <div class="duo" id="dCards"></div>
+  <p class="note" data-t="showCrew"></p>
+  <div class="row" style="justify-content:center"><button class="btn" data-learn data-t="seeLearn"></button></div>
 </div></section>
 
 <section class="screen band" id="learn" hidden>
-  <div style="max-width:1300px;margin:0 auto 14px"><h1 style="font-size:clamp(26px,3.6vw,38px);color:var(--p)" data-t="learnTitle"></h1><p data-t="learnLead" style="margin:6px 0 0"></p></div>
+  <div style="max-width:1300px;margin:0 auto 14px"><h1 style="font-size:clamp(26px,3.6vw,38px);color:var(--p)" data-t="learnTitle"></h1><p data-t="learnLead" style="margin:6px 0 0"></p><p class="note" data-t="wasteNote" style="margin:4px 0 0"></p></div>
   <div class="learn"><div><div class="stage" id="lStage"><img id="lImg" alt=""><svg id="lSvg" viewBox="0 0 1024 765" preserveAspectRatio="none"></svg></div></div><ol class="items" id="lItems"></ol></div>
   <div class="row" style="justify-content:center;margin-top:18px"><button class="btn" data-go="pledge" data-t="toPledge"></button></div>
 </section>
@@ -271,24 +312,17 @@ td button{border:0;background:none;color:var(--bad);cursor:pointer;min-height:36
 
 <section class="screen band" id="cert" hidden><div style="max-width:900px;margin:0 auto;text-align:center">
   <h1 style="font-size:clamp(26px,3.6vw,38px);color:var(--p);margin-bottom:14px" data-t="certTitle"></h1>
-  <img id="certImg" alt="">
-  <div class="row" style="justify-content:center"><button class="btn alt" id="saveCert" data-t="saveCert"></button><button class="btn" data-go="home" data-t="done"></button></div>
+  <div id="certList"></div>
   <p class="note" data-t="certShot"></p><p class="err" id="certErr"></p>
+  <div class="row" style="justify-content:center"><button class="btn" data-go="home" data-t="done"></button></div>
 </div></section>
 
 <section class="screen band" id="admin" hidden><div class="wrap">
   <div class="row" style="justify-content:space-between;margin-bottom:16px"><h1 style="font-size:32px;color:var(--p)" data-t="adminTitle"></h1><button class="btn ghost" data-go="home" data-t="close"></button></div>
   <div class="stats" id="aStats"></div>
   <div class="grid2" style="margin-bottom:20px">
-    <div class="card"><h2 data-t="verifyTitle"></h2><p class="note" data-t="verifyLead"></p>
-      <form id="vForm" novalidate>
-        <label class="f"><span data-t="code"></span><input id="vCode" maxlength="9" autocapitalize="characters" placeholder="D12-AB3C"></label>
-        <label class="f"><span data-t="name"></span><input id="vName" maxlength="60"></label>
-        <label class="f"><span data-t="matric"></span><input id="vMatric" maxlength="12" autocapitalize="characters"></label>
-        <label class="f"><span data-t="desaLabel"></span><select id="vDesa"></select></label>
-        <p id="vMsg" class="err" role="status"></p><button class="btn" data-t="verify"></button></form></div>
-    <div class="card"><h2 data-t="prizeOut"></h2><div class="tiers" id="aPrizes"></div>
-      <h2 style="margin-top:20px" data-t="changePin"></h2><form id="pinForm" class="row" novalidate><input id="newPin" inputmode="numeric" maxlength="8" style="flex:1;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:10px;font-size:16px" aria-label="PIN"><button class="btn small alt" data-t="changePin"></button></form><p class="note" id="pinMsg"></p></div>
+    <div class="card"><h2 data-t="prizeOut"></h2><div class="tiers" id="aPrizes"></div></div>
+    <div class="card"><h2 data-t="changePin"></h2><form id="pinForm" class="row" novalidate><input id="newPin" inputmode="numeric" maxlength="8" style="flex:1;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:10px;font-size:16px" aria-label="PIN"><button class="btn small alt" data-t="changePin"></button></form><p class="note" id="pinMsg"></p><p class="note" data-t="pinNote"></p></div>
   </div>
   <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0" data-t="records"></h2>
     <div class="row"><button class="btn small" id="csvBtn" data-t="exportCsv"></button><button class="btn small alt" id="copyBtn" data-t="copyCsv"></button><button class="btn small ghost" id="clearBtn" style="color:var(--bad)" data-t="clearAll"></button></div></div>
@@ -306,21 +340,22 @@ td button{border:0;background:none;color:var(--bad);cursor:pointer;min-height:36
 <script>
 {
 const T={
-appSub:["Projek pelajar YKT 231 · Universiti Sains Malaysia","YKT 231 student project · Universiti Sains Malaysia"],
-heroKick:["Zon 2 · Stesen permainan","Zone 2 · Game station"],
+appSub:["YKT 231 Communication for Sustainability · Kumpulan 7","YKT 231 Communication for Sustainability · Group 7"],
+heroKick:["Zon 2 · Stesen permainan Kumpulan 7","Zone 2 · Group 7 game station"],
 heroTitle:["Cari pembaziran elektrik dalam 1 minit","Spot the electricity waste in 1 minute"],
-heroLead:["Dua bilik, 15 tabiat membazir dalam setiap satu. Ketuk setiap kesalahan sebelum masa tamat, kumpul markah dan menangi hadiah.","Two rooms, 15 wasteful habits hidden in each. Tap every mistake before time runs out, rack up points and win a prize."],
+heroLead:["Dua bilik, 15 tabiat membazir dalam setiap satu. Ketuk setiap kesalahan untuk membetulkannya, lihat meter elektrik turun, dan menangi hadiah. Main seorang atau cabar kawan!","Two rooms, 15 wasteful habits hidden in each. Tap each mistake to fix it, watch the power meter drop and win a prize. Play solo or challenge a friend!"],
 tagline:["Kami Memimpin Penjimatan Tenaga","Kami Memimpin: leading the way in saving energy"],
-start:["Mula main","Start playing"],
+start:["Main seorang","Play solo"],startDuel:["Cabar kawan","Challenge a friend"],
 mapDorm:["Bilik Desasiswa","Desasiswa room"],mapDormSub:["Bilik pelajar di kampus","A student's room on campus"],
 mapHouse:["Rumah","House"],mapHouseSub:["Dapur, ruang tamu dan bilik air","Kitchen, living room and bathroom"],
 players:["pemain","players"],pledges:["ikrar jimat tenaga","energy-saving pledges"],
 qrTitle:["Main di telefon anda","Play on your phone"],qrSub:["Imbas kod QR ini","Scan this QR code"],
 how:["Cara bermain","How to play"],
-step1:["Daftar nama dan no. matrik","Register your name and matric no."],
+step1:["Daftar nama: main seorang atau cabar kawan","Register: play solo or challenge a friend"],
 step2:["Pilih bilik: Desasiswa atau Rumah","Choose a room: Desasiswa or House"],
-step3:["Ketuk 15 pembaziran elektrik dalam 60 saat. Ketukan salah: tolak 2 saat","Tap 15 energy wasters in 60 seconds. A wrong tap costs 2 seconds"],
-step4:["Belajar tip jimat tenaga, buat ikrar dan dapatkan sijil","Learn energy-saving tips, take the pledge and get a certificate"],
+step3:["Ketuk pembaziran untuk membetulkannya dan lihat meter elektrik turun. Ketukan salah: tolak 2 saat","Tap a waster to fix it and watch the power meter drop. A wrong tap costs 2 seconds"],
+step4:["Combo: 3 jawapan betul berturut-turut dengan pantas = tambah 3 saat","Combo: 3 quick correct taps in a row = 3 extra seconds"],
+step5:["Belajar tip jimat tenaga, buat ikrar dan dapatkan sijil","Learn energy-saving tips, take the pledge and get a certificate"],
 rewards:["Hadiah","Rewards"],
 tier0:["Tiada hadiah, cuba lagi!","No reward, try again!"],tier1:["Hadiah Kecil","Small Reward"],tier2:["Hadiah Lebih Baik","Better Reward"],tier3:["Hadiah Istimewa","Special Reward"],tier4:["Hadiah Utama","Grand Prize"],
 title0:["Pembazir Tegar","Hardcore Waster"],title1:["Penjimat Muda","Young Saver"],title2:["Pejuang Tenaga","Energy Fighter"],title3:["Wira Tenaga USM","USM Energy Hero"],title4:["Juara Kami Memimpin","Kami Memimpin Champion"],
@@ -330,116 +365,127 @@ sdgTitle:["Matlamat Pembangunan Mampan (SDG) kami","Our Sustainable Development 
 sdg7:["Tenaga mampu milik dan bersih","Affordable and clean energy"],sdg7d:["Guna tenaga dengan cekap di bilik, kelas dan rumah.","Use energy efficiently in rooms, classes and homes."],
 sdg12:["Penggunaan dan pengeluaran bertanggungjawab","Responsible consumption and production"],sdg12d:["Kurangkan pembaziran: guna peralatan hanya bila perlu.","Cut waste: use appliances only when you need them."],
 sdg13:["Tindakan iklim","Climate action"],sdg13d:["Kurang elektrik dibazir, kurang pelepasan karbon.","Less wasted electricity means fewer carbon emissions."],
-regTitle:["Daftar pemain","Player registration"],name:["Nama penuh","Full name"],matric:["No. matrik / no. staf","Matric no. / staff no."],cat:["Kategori","Category"],
+regTitle:["Daftar pemain","Player registration"],modeSolo:["Main seorang","Solo"],modeDuel:["Cabar kawan (2 pemain)","Challenge a friend (2 players)"],
+duelNote:["Dua pemain bermain bilik yang sama secara bergilir. Skor tertinggi menang; jika sama, yang lebih pantas menang.","Two players take turns on the same room. Highest score wins; on a tie, the faster player wins."],
+p1:["Pemain 1","Player 1"],p2:["Pemain 2","Player 2"],
+name:["Nama","Name"],cat:["Kategori","Category"],
 catStu:["Pelajar","Student"],catLec:["Pensyarah","Lecturer"],catStaff:["Staf","Staff"],catVis:["Pelawat","Visitor"],
 desaLabel:["Desasiswa / kediaman","Desasiswa / residence"],desaPick:["Pilih…","Choose…"],desaOut:["Tinggal di luar kampus","Living off campus"],desaStaff:["Staf / pensyarah USM","USM staff / lecturer"],desaOther:["Lain-lain","Other"],
-consent:["Paparkan nama saya di papan pendahulu (no. matrik disembunyikan)","Show my name on the leaderboard (matric no. stays hidden)"],
-privacy:["Butiran anda disimpan dalam peranti ini sahaja, untuk rekod pameran kumpulan YKT 231.","Your details are stored on this device only, for the YKT 231 group's exhibition record."],
+consent:["Paparkan nama di papan pendahulu","Show names on the leaderboard"],
+privacy:["Nama disimpan dalam peranti ini sahaja, untuk rekod pameran Kumpulan 7.","Names are stored on this device only, for Group 7's exhibition record."],
 next:["Seterusnya","Next"],back:["Kembali","Back"],
 pickTitle:["Pilih bilik","Choose a room"],pickLead:["15 pembaziran tersembunyi dalam setiap bilik. Anda ada 60 saat.","15 hidden energy wasters in each room. You have 60 seconds."],
-finish:["Selesai","Finish"],ready:["Bersedia!","Get ready!"],go:["Mula!","Go!"],timeUp:["Masa tamat!","Time's up!"],allFound:["Semua dijumpai!","All found!"],
-yourScore:["Skor anda","Your score"],rank:["Kedudukan anda di papan pendahulu: #{n}","Your leaderboard rank: #{n}"],
-claimCode:["Kod tuntutan hadiah","Prize claim code"],claimHint:["Tunjukkan skrin ini kepada AJK booth untuk menuntut hadiah.","Show this screen to a booth crew member to claim your prize."],
+turnOf:["Giliran","Up next"],imReady:["Saya sedia, mula!","I'm ready, start!"],
+turnFirst:["{b}, jangan intai skrin semasa {a} bermain!","{b}, no peeking while {a} plays!"],
+turnNext:["{a} sudah selesai. Serahkan peranti kepada {b}. Skor akan didedahkan di akhir!","{a} is done. Hand the device to {b}. Scores are revealed at the end!"],
+finish:["Selesai","Finish"],meterLbl:["Pembaziran","Waste"],wasting:["dibazir","wasted"],
+ready:["Bersedia!","Get ready!"],go:["Mula!","Go!"],timeUp:["Masa tamat!","Time's up!"],allFound:["Semua dibetulkan!","All fixed!"],
+combo:["COMBO! +3s","COMBO! +3s"],
+rank:["Kedudukan anda di papan pendahulu: #{n}","Your leaderboard rank: #{n}"],
+wasteLine:["Elektrik dibazir semasa anda mencari: ≈ {rm} ({kwh} kWh)","Electricity wasted while you searched: ≈ {rm} ({kwh} kWh)"],
+comboLine:["Combo: {n} kali (+{s} saat)","Combos: {n} (+{s} seconds)"],
+wasteNote:["Anggaran meter: 1 saat permainan = 1 jam penggunaan, RM0.50 sekWh.","Meter estimate: 1 game second = 1 hour of use, RM0.50 per kWh."],
+showCrew:["Tunjukkan skrin ini kepada AJK booth untuk menuntut hadiah.","Show this screen to a booth crew member to claim your prize."],
+win:["{n} menang!","{n} wins!"],tie:["Seri!","It's a tie!"],winner:["Pemenang","Winner"],secs:["{s} saat","{s} s"],
 seeLearn:["Lihat apa yang terlepas","See what you missed"],
 learnTitle:["Belajar daripada bilik ini","Learn from this room"],learnLead:["Hijau = dijumpai, merah = terlepas. Ketuk sesuatu item untuk melihat lokasinya.","Green = found, red = missed. Tap an item to see where it is."],
 toPledge:["Ikrar dan sijil","Pledge and certificate"],
 pledgeTitle:["Ikrar Jimat Tenaga","Energy-Saving Pledge"],
 pledgeText:["Saya, {name}, berikrar untuk menjimatkan elektrik di bilik, di kelas dan di rumah, demi kampus USM yang lestari.","I, {name}, pledge to save electricity in my room, in class and at home, for a sustainable USM campus."],
-pledgePick:["Pilih sekurang-kurangnya satu tabiat yang akan anda amalkan:","Choose at least one habit you will practise:"],
+pledgeTextDuo:["Kami, {a} dan {b}, berikrar untuk menjimatkan elektrik di bilik, di kelas dan di rumah, demi kampus USM yang lestari.","We, {a} and {b}, pledge to save electricity in our rooms, in class and at home, for a sustainable USM campus."],
+pledgePick:["Pilih sekurang-kurangnya satu tabiat yang akan diamalkan:","Choose at least one habit to practise:"],
 pledgeErr:["Pilih sekurang-kurangnya satu tabiat.","Choose at least one habit."],
-pledgeBtn:["Saya berikrar","I pledge"],skip:["Langkau","Skip"],
-certTitle:["Sijil anda","Your certificate"],saveCert:["Simpan sijil (PNG)","Save certificate (PNG)"],certShot:["Atau ambil tangkapan skrin sijil ini.","Or take a screenshot of this certificate."],
+pledgeBtn:["Kami berikrar","We pledge"],pledgeBtn1:["Saya berikrar","I pledge"],skip:["Langkau","Skip"],
+certTitle:["Sijil anda","Your certificate"],saveCert:["Simpan sijil {n} (PNG)","Save {n}'s certificate (PNG)"],certShot:["Atau ambil tangkapan skrin sijil.","Or take a screenshot of the certificate."],
 done:["Selesai, pemain seterusnya","Done, next player"],
 certHead:["SIJIL PENGHARGAAN","CERTIFICATE OF APPRECIATION"],certGiven:["Dengan bangganya diberikan kepada","Proudly presented to"],
 certFor:["atas penyertaan dalam Energy Waste Hunt dengan skor {s}/15","for completing Energy Waste Hunt with a score of {s}/15"],
 certPledge:["dan ikrar untuk menjimatkan tenaga demi kampus yang lestari.","and pledging to save energy for a sustainable campus."],
-footer:["Projek pelajar kursus YKT 231, Universiti Sains Malaysia. Bukan laman rasmi universiti.","A YKT 231 student project, Universiti Sains Malaysia. Not an official university page."],
+footer:["Projek pelajar YKT 231 Communication for Sustainability (Kumpulan 7), Universiti Sains Malaysia. Bukan laman rasmi universiti.","A student project for YKT 231 Communication for Sustainability (Group 7), Universiti Sains Malaysia. Not an official university page."],
 crew:["AJK booth","Booth crew"],pinTitle:["Masukkan PIN AJK","Enter the crew PIN"],cancel:["Batal","Cancel"],ok:["OK","OK"],wrongPin:["PIN salah.","Wrong PIN."],
-adminTitle:["Panel AJK booth","Booth crew panel"],statPlayers:["Jumlah pemain","Total players"],statAvg:["Purata skor","Average score"],statPledge:["Ikrar","Pledges"],statGrand:["Hadiah utama","Grand prizes"],
+adminTitle:["Panel AJK booth","Booth crew panel"],statPlayers:["Jumlah pemain","Total players"],statAvg:["Purata skor","Average score"],statPledge:["Ikrar","Pledges"],statDuel:["Perlawanan cabar kawan","Friend challenges"],
 prizeOut:["Hadiah yang diberi","Prizes given"],
-verifyTitle:["Sahkan pemain telefon","Verify a phone player"],verifyLead:["Isi butiran yang dipaparkan pada skrin keputusan telefon peserta.","Enter the details shown on the player's phone result screen."],
-code:["Kod tuntutan","Claim code"],verify:["Sahkan dan rekod","Verify and record"],
-codeBad:["Kod tidak sah untuk no. matrik ini.","This code is not valid for this matric no."],codeUsed:["Kod ini sudah dituntut.","This code has already been claimed."],
-codeOk:["Sah! {s}/15, {t}. Telah direkodkan.","Valid! {s}/15, {t}. Recorded."],
 records:["Rekod peserta","Participant records"],exportCsv:["Muat turun CSV (Excel)","Download CSV (Excel)"],copyCsv:["Salin CSV","Copy CSV"],copied:["CSV disalin. Tampal dalam Excel atau Google Sheets.","CSV copied. Paste it into Excel or Google Sheets."],
 saved:["Fail disimpan.","File saved."],saveFail:["Tidak dapat menyimpan fail di sini. Guna Salin CSV.","Can't save a file here. Use Copy CSV."],
 clearAll:["Padam semua data","Delete all data"],confirmClear:["Padam semua rekod pemain dan ikrar dalam peranti ini? Tindakan ini tidak boleh dibatalkan.","Delete all player records and pledges on this device? This cannot be undone."],
-changePin:["Tukar PIN","Change PIN"],pinSaved:["PIN baharu disimpan.","New PIN saved."],pinBad:["PIN mesti 4 hingga 8 digit.","The PIN must be 4 to 8 digits."],
+changePin:["Tukar PIN","Change PIN"],pinSaved:["PIN baharu disimpan.","New PIN saved."],pinBad:["PIN mesti 4 hingga 8 digit.","The PIN must be 4 to 8 digits."],pinNote:["PIN disimpan dalam peranti ini sahaja.","The PIN is stored on this device only."],
 close:["Tutup","Close"],del:["Padam","Delete"],noRecords:["Belum ada rekod.","No records yet."],
-thTime:["Masa","Time"],thName:["Nama","Name"],thMatric:["No. matrik","Matric no."],thCat:["Kategori","Category"],thDesa:["Desasiswa","Desasiswa"],thRoom:["Bilik","Room"],thScore:["Skor","Score"],thSecs:["Saat","Secs"],thTier:["Hadiah","Reward"],thPledge:["Ikrar","Pledge"],thVia:["Sumber","Source"],
-viaPhone:["telefon","phone"],viaBooth:["peranti ini","this device"],yes:["Ya","Yes"],no:["Tidak","No"],
-errName:["Sila isi nama anda.","Please enter your name."],errMatric:["No. matrik/staf mesti 4 hingga 12 huruf atau nombor.","Matric/staff no. must be 4 to 12 letters or digits."],errDesa:["Sila pilih Desasiswa atau kediaman.","Please choose your Desasiswa or residence."]
+thTime:["Masa","Time"],thName:["Nama","Name"],thCat:["Kategori","Category"],thDesa:["Desasiswa","Desasiswa"],thRoom:["Bilik","Room"],thScore:["Skor","Score"],thSecs:["Saat","Secs"],thCombo:["Combo","Combos"],thTier:["Hadiah","Reward"],thMode:["Mod","Mode"],thPledge:["Ikrar","Pledge"],
+solo:["Seorang","Solo"],duelVs:["Lawan {n}","vs {n}"],yes:["Ya","Yes"],no:["Tidak","No"],
+errName:["Sila isi nama.","Please enter a name."],errDesa:["Sila pilih Desasiswa atau kediaman.","Please choose a Desasiswa or residence."]
 };
 const HABITS=[["Tutup lampu dan kipas setiap kali keluar bilik","Switch off lights and fans whenever I leave the room"],["Tetapkan aircond pada 24°C dan tutup tingkap","Set the air-conditioner to 24°C and keep windows shut"],["Cabut pengecas bila bateri sudah penuh","Unplug chargers once the battery is full"],["Matikan suis extension plug bila tidak digunakan","Switch off power strips when they're not in use"],["Guna cahaya semula jadi pada waktu siang","Use natural daylight during the day"]];
 const DESA=["Aman Damai","Bakti Permai","Cahaya Gemilang","Fajar Harapan","Indah Kembara","Restu","Saujana","Tekun"];
-/* hotspots: [regions [x,y,r] in 1024x765 picture px, name BM, name EN, tip BM, tip EN, SDGs] */
+const FX={off:["OFF","OFF"],dim:["OFF","OFF"],screen:["OFF","OFF"],ac:["24°C","24°C"],close:["TUTUP","CLOSED"],unplug:["CABUT","UNPLUG"],load:["PENUHKAN","FULL LOAD"]};
+/* spots: [regions [x,y,r] in 1024x765 picture px, name BM, name EN, tip BM, tip EN, SDGs, fix type, estimated watts wasted] */
 const MAPS={
 dorm:{img:"assets/dorm.jpg",name:"mapDorm",spots:[
-[[[322,165,45]],"Lampu meja kiri menyala pada waktu siang","Left desk lamp on in broad daylight","Buka langsir dan guna cahaya semula jadi. Tutup lampu bila tidak perlu.","Open the curtains and use daylight. Switch the lamp off when you don't need it.",[7]],
-[[[905,110,36]],"Lampu meja kanan juga menyala","Right desk lamp left on too","Biasakan tutup lampu setiap kali bangun dari meja. Ia ambil masa sesaat sahaja.","Make it a habit to switch off the lamp whenever you leave the desk. It takes one second.",[7]],
-[[[790,140,62]],"Laptop kanan hidup tanpa pengguna","Right laptop running with no one using it","Tutup atau guna mod sleep jika meninggalkan meja lebih 15 minit. Aktifkan mod jimat kuasa.","Shut down or use sleep mode if you leave for more than 15 minutes. Turn on power-saving mode.",[7,12]],
-[[[125,365,50]],"Laptop kiri juga dibiarkan hidup","Left laptop also left on","Kurangkan kecerahan skrin dan tetapkan sleep automatik selepas beberapa minit.","Lower the screen brightness and set it to sleep automatically after a few minutes.",[7,12]],
-[[[680,175,40]],"Telefon dan powerbank dicas tanpa pengawasan","Phone and power bank charging unattended","Cabut pengecas sebaik sahaja bateri penuh. Pengecas yang terpasang masih menggunakan kuasa standby.","Unplug once the battery is full. A charger left plugged in still draws standby power.",[7,12]],
-[[[465,233,40],[568,235,42]],"Extension plug sesak di bawah tingkap","Overloaded extension sockets under the window","Matikan suis utama extension plug bila keluar bilik. Palam yang terlalu sesak juga berisiko kebakaran.","Switch off the power strip when you leave the room. Overloaded sockets are also a fire risk.",[7,12]],
-[[[540,370,80]],"Kipas siling berpusing dalam bilik kosong","Ceiling fan spinning in an empty room","Kipas menyejukkan orang, bukan bilik. Tutup kipas setiap kali keluar.","Fans cool people, not rooms. Switch it off whenever you leave.",[7]],
-[[[895,240,48]],"Kipas meja turut berpusing","Desk fan also running","Guna satu alat penyejuk sahaja pada satu masa, bukan kipas siling, kipas meja dan aircond serentak.","Use one cooling device at a time, not a ceiling fan, a desk fan and the air-conditioner together.",[7]],
-[[[915,338,34]],"Aircond ditetapkan pada 16°C","Air-conditioner set to 16°C","Tetapkan 24 hingga 25°C. Lebih rendah suhu, lebih kuat kompresor bekerja dan lebih banyak elektrik digunakan.","Set it to 24–25°C. The lower the temperature, the harder the compressor works and the more power it uses.",[7,13]],
-[[[518,120,62],[430,140,40],[600,140,40]],"Tingkap terbuka ketika aircond hidup","Window open while the air-conditioner is on","Udara sejuk keluar dan aircond bekerja tanpa henti. Tutup tingkap dan langsir bila guna aircond.","Cool air escapes and the unit never rests. Close the window and curtains when the air-conditioner is on.",[7,13]],
-[[[945,393,28],[920,478,32]],"Tablet dan telefon dicas di rak tepi","Tablet and phone charging on the side shelf","Cas peranti ketika anda ada dan cabut bila penuh. Elak mengecas sepanjang malam.","Charge devices while you're around and unplug when full. Avoid charging overnight.",[12]],
-[[[865,560,52]],"Seterika panas dibiarkan tanpa pengguna","Hot iron left on with no one using it","Seterika menggunakan kuasa tinggi. Gosok pakaian sekali gus untuk seminggu, kemudian cabut terus. Ia juga bahaya kebakaran.","An iron draws a lot of power. Iron a week's clothes in one go, then unplug it straight away. It's a fire hazard too.",[7,12]],
-[[[905,633,50],[825,652,25]],"Extension plug di penjuru dengan suis menyala","Corner power strip with its switches on","Tutup suis di dinding untuk menghentikan kuasa standby semua peranti.","Switch it off at the wall to stop every device's standby power.",[7,12]],
-[[[200,545,42],[285,568,45]],"Dua pengering rambut terpasang di atas katil","Two hair dryers plugged in on the bed","Cabut selepas guna. Jangan tinggalkan alat pemanas di atas katil.","Unplug after use. Never leave heating appliances on the bed.",[7,12]],
-[[[115,470,42]],"Peranti di meja tepi katil terpasang ke soket","Bedside device plugged into the wall","Cabut peranti yang tidak digunakan. Mod standby masih menggunakan elektrik.","Unplug devices you aren't using. Standby mode still uses electricity.",[12]]]},
+[[[322,165,45]],"Lampu meja kiri menyala pada waktu siang","Left desk lamp on in broad daylight","Buka langsir dan guna cahaya semula jadi. Tutup lampu bila tidak perlu.","Open the curtains and use daylight. Switch the lamp off when you don't need it.",[7],"dim",10],
+[[[905,110,36]],"Lampu meja kanan juga menyala","Right desk lamp left on too","Biasakan tutup lampu setiap kali bangun dari meja. Ia ambil masa sesaat sahaja.","Make it a habit to switch off the lamp whenever you leave the desk. It takes one second.",[7],"dim",10],
+[[[790,140,62]],"Laptop kanan hidup tanpa pengguna","Right laptop running with no one using it","Tutup atau guna mod sleep jika meninggalkan meja lebih 15 minit. Aktifkan mod jimat kuasa.","Shut down or use sleep mode if you leave for more than 15 minutes. Turn on power-saving mode.",[7,12],"screen",50],
+[[[125,365,50]],"Laptop kiri juga dibiarkan hidup","Left laptop also left on","Kurangkan kecerahan skrin dan tetapkan sleep automatik selepas beberapa minit.","Lower the screen brightness and set it to sleep automatically after a few minutes.",[7,12],"screen",50],
+[[[680,175,40]],"Telefon dan powerbank dicas tanpa pengawasan","Phone and power bank charging unattended","Cabut pengecas sebaik sahaja bateri penuh. Pengecas yang terpasang masih menggunakan kuasa standby.","Unplug once the battery is full. A charger left plugged in still draws standby power.",[7,12],"unplug",15],
+[[[465,233,40],[568,235,42]],"Extension plug sesak di bawah tingkap","Overloaded extension sockets under the window","Matikan suis utama extension plug bila keluar bilik. Palam yang terlalu sesak juga berisiko kebakaran.","Switch off the power strip when you leave the room. Overloaded sockets are also a fire risk.",[7,12],"off",10],
+[[[540,370,80]],"Kipas siling berpusing dalam bilik kosong","Ceiling fan spinning in an empty room","Kipas menyejukkan orang, bukan bilik. Tutup kipas setiap kali keluar.","Fans cool people, not rooms. Switch it off whenever you leave.",[7],"off",60],
+[[[895,240,48]],"Kipas meja turut berpusing","Desk fan also running","Guna satu alat penyejuk sahaja pada satu masa, bukan kipas siling, kipas meja dan aircond serentak.","Use one cooling device at a time, not a ceiling fan, a desk fan and the air-conditioner together.",[7],"off",40],
+[[[915,338,34]],"Aircond ditetapkan pada 16°C","Air-conditioner set to 16°C","Tetapkan 24 hingga 25°C. Lebih rendah suhu, lebih kuat kompresor bekerja dan lebih banyak elektrik digunakan.","Set it to 24–25°C. The lower the temperature, the harder the compressor works and the more power it uses.",[7,13],"ac",500],
+[[[518,120,62],[430,140,40],[600,140,40]],"Tingkap terbuka ketika aircond hidup","Window open while the air-conditioner is on","Udara sejuk keluar dan aircond bekerja tanpa henti. Tutup tingkap dan langsir bila guna aircond.","Cool air escapes and the unit never rests. Close the window and curtains when the air-conditioner is on.",[7,13],"close",400],
+[[[945,393,28],[920,478,32]],"Tablet dan telefon dicas di rak tepi","Tablet and phone charging on the side shelf","Cas peranti ketika anda ada dan cabut bila penuh. Elak mengecas sepanjang malam.","Charge devices while you're around and unplug when full. Avoid charging overnight.",[12],"unplug",15],
+[[[865,560,52]],"Seterika panas dibiarkan tanpa pengguna","Hot iron left on with no one using it","Seterika menggunakan kuasa tinggi. Gosok pakaian sekali gus untuk seminggu, kemudian cabut terus. Ia juga bahaya kebakaran.","An iron draws a lot of power. Iron a week's clothes in one go, then unplug it straight away. It's a fire hazard too.",[7,12],"unplug",1000],
+[[[905,633,50],[825,652,25]],"Extension plug di penjuru dengan suis menyala","Corner power strip with its switches on","Tutup suis di dinding untuk menghentikan kuasa standby semua peranti.","Switch it off at the wall to stop every device's standby power.",[7,12],"off",10],
+[[[200,545,42],[285,568,45]],"Dua pengering rambut terpasang di atas katil","Two hair dryers plugged in on the bed","Cabut selepas guna. Jangan tinggalkan alat pemanas di atas katil.","Unplug after use. Never leave heating appliances on the bed.",[7,12],"unplug",5],
+[[[115,470,42]],"Peranti di meja tepi katil terpasang ke soket","Bedside device plugged into the wall","Cabut peranti yang tidak digunakan. Mod standby masih menggunakan elektrik.","Unplug devices you aren't using. Standby mode still uses electricity.",[12],"unplug",5]]},
 house:{img:"assets/house.jpg",name:"mapHouse",spots:[
-[[[455,130,45],[430,230,45]],"Pintu peti sejuk dibiarkan terbuka","Fridge door left wide open","Udara sejuk keluar dan kompresor bekerja keras. Ambil semua barang sekali gus dan tutup segera.","Cold air escapes and the compressor works overtime. Take everything out at once and shut it quickly.",[7,12]],
-[[[365,150,40]],"Periuk nasi dibiarkan tanpa pengawasan","Rice cooker left on unattended","Elak mod 'keep warm' berjam-jam. Masak ikut keperluan dan cabut selepas guna.","Avoid hours on 'keep warm'. Cook what you need and unplug it afterwards.",[7,12]],
-[[[175,172,32]],"Toaster menyala tanpa sesiapa di dapur","Toaster on with no one in the kitchen","Cabut perkakas dapur kecil selepas digunakan.","Unplug small kitchen appliances after use.",[7,12]],
-[[[165,245,35]],"Microwave dibiarkan dalam mod standby","Microwave left on standby","Lampu dan jam microwave menggunakan kuasa standby sepanjang hari. Matikan suisnya.","The microwave's light and clock draw standby power all day. Switch it off at the socket.",[12]],
-[[[235,70,30],[285,70,30]],"Lampu dapur menyala pada waktu siang","Kitchen light on in daylight","Cahaya matahari dari tingkap sudah mencukupi. Tutup lampu.","Sunlight from the window is enough. Switch the light off.",[7]],
-[[[340,465,48]],"Candelier meja makan menyala tanpa orang","Dining chandelier on with no one at the table","Tutup lampu di ruang yang tiada orang.","Switch off lights in spaces nobody is using.",[7]],
-[[[362,633,58],[498,618,38]],"Aircond ditetapkan pada 18°C","Air-conditioner set to 18°C","Tetapkan 24 hingga 25°C. Suhu terlalu rendah membazir tenaga dan wang.","Set it to 24–25°C. Too cold wastes energy and money.",[7,13]],
-[[[120,420,55],[120,540,55],[215,615,45]],"Tingkap terbuka ketika aircond hidup","Windows open while the air-conditioner runs","Tutup tingkap supaya udara sejuk tidak keluar. Jika mahu angin luar, matikan aircond.","Close the windows so the cool air stays in. If you want a breeze, switch the air-conditioner off.",[7,13]],
-[[[922,410,40],[922,480,40]],"TV menyala tetapi semua orang melihat telefon","TV on but everyone is on their phones","Tutup TV jika tiada yang menonton. Satu skrin sudah cukup.","Turn the TV off if nobody is watching. One screen is enough.",[7,12]],
-[[[850,265,35]],"Lampu siling ruang tamu menyala pada waktu siang","Living room ceiling light on during the day","Ruang tamu sudah terang. Guna lampu hanya bila gelap.","The living room is already bright. Use lights only when it's dark.",[7]],
-[[[915,315,28],[935,573,32]],"Lampu dinding dan lampu sisi menyala","Wall lamp and side lamp switched on","Lampu hiasan tidak diperlukan pada waktu siang.","Decorative lamps aren't needed in the daytime.",[7]],
-[[[741,632,28],[882,630,28]],"Dua lampu lantai menyala serentak","Two floor lamps on at once","Satu sumber cahaya sudah memadai, dan pada waktu siang tiada yang diperlukan.","One light source is plenty, and in the daytime you need none.",[7]],
-[[[590,76,35]],"Lampu stor menyala dalam bilik kosong","Light on in an empty storeroom","Tutup lampu sebaik sahaja keluar dari bilik.","Switch off the light as soon as you leave a room.",[7]],
-[[[745,62,35]],"Lampu bilik air menyala tanpa orang","Bathroom light on with nobody inside","Tutup lampu bilik air selepas digunakan.","Switch off the bathroom light after use.",[7]],
-[[[875,160,55]],"Mesin basuh dijalankan untuk dua helai baju","Washing machine running for just two clothes","Tunggu sehingga muatan penuh. Setiap kitaran menggunakan elektrik dan air yang hampir sama.","Wait for a full load. Every cycle uses almost the same electricity and water.",[6,7,12]]]}
+[[[455,130,45],[430,230,45]],"Pintu peti sejuk dibiarkan terbuka","Fridge door left wide open","Udara sejuk keluar dan kompresor bekerja keras. Ambil semua barang sekali gus dan tutup segera.","Cold air escapes and the compressor works overtime. Take everything out at once and shut it quickly.",[7,12],"close",200],
+[[[365,150,40]],"Periuk nasi dibiarkan tanpa pengawasan","Rice cooker left on unattended","Elak mod 'keep warm' berjam-jam. Masak ikut keperluan dan cabut selepas guna.","Avoid hours on 'keep warm'. Cook what you need and unplug it afterwards.",[7,12],"unplug",80],
+[[[175,172,32]],"Toaster menyala tanpa sesiapa di dapur","Toaster on with no one in the kitchen","Cabut perkakas dapur kecil selepas digunakan.","Unplug small kitchen appliances after use.",[7,12],"unplug",800],
+[[[165,245,35]],"Microwave dibiarkan dalam mod standby","Microwave left on standby","Lampu dan jam microwave menggunakan kuasa standby sepanjang hari. Matikan suisnya.","The microwave's light and clock draw standby power all day. Switch it off at the socket.",[12],"off",5],
+[[[235,70,30],[285,70,30]],"Lampu dapur menyala pada waktu siang","Kitchen light on in daylight","Cahaya matahari dari tingkap sudah mencukupi. Tutup lampu.","Sunlight from the window is enough. Switch the light off.",[7],"dim",20],
+[[[340,465,48]],"Candelier meja makan menyala tanpa orang","Dining chandelier on with no one at the table","Tutup lampu di ruang yang tiada orang.","Switch off lights in spaces nobody is using.",[7],"dim",60],
+[[[362,633,58],[498,618,38]],"Aircond ditetapkan pada 18°C","Air-conditioner set to 18°C","Tetapkan 24 hingga 25°C. Suhu terlalu rendah membazir tenaga dan wang.","Set it to 24–25°C. Too cold wastes energy and money.",[7,13],"ac",400],
+[[[120,420,55],[120,540,55],[215,615,45]],"Tingkap terbuka ketika aircond hidup","Windows open while the air-conditioner runs","Tutup tingkap supaya udara sejuk tidak keluar. Jika mahu angin luar, matikan aircond.","Close the windows so the cool air stays in. If you want a breeze, switch the air-conditioner off.",[7,13],"close",400],
+[[[922,410,40],[922,480,40]],"TV menyala tetapi semua orang melihat telefon","TV on but everyone is on their phones","Tutup TV jika tiada yang menonton. Satu skrin sudah cukup.","Turn the TV off if nobody is watching. One screen is enough.",[7,12],"screen",120],
+[[[850,265,35]],"Lampu siling ruang tamu menyala pada waktu siang","Living room ceiling light on during the day","Ruang tamu sudah terang. Guna lampu hanya bila gelap.","The living room is already bright. Use lights only when it's dark.",[7],"dim",20],
+[[[915,315,28],[935,573,32]],"Lampu dinding dan lampu sisi menyala","Wall lamp and side lamp switched on","Lampu hiasan tidak diperlukan pada waktu siang.","Decorative lamps aren't needed in the daytime.",[7],"dim",20],
+[[[741,632,28],[882,630,28]],"Dua lampu lantai menyala serentak","Two floor lamps on at once","Satu sumber cahaya sudah memadai, dan pada waktu siang tiada yang diperlukan.","One light source is plenty, and in the daytime you need none.",[7],"dim",20],
+[[[590,76,35]],"Lampu stor menyala dalam bilik kosong","Light on in an empty storeroom","Tutup lampu sebaik sahaja keluar dari bilik.","Switch off the light as soon as you leave a room.",[7],"dim",15],
+[[[745,62,35]],"Lampu bilik air menyala tanpa orang","Bathroom light on with nobody inside","Tutup lampu bilik air selepas digunakan.","Switch off the bathroom light after use.",[7],"dim",15],
+[[[875,160,55]],"Mesin basuh dijalankan untuk dua helai baju","Washing machine running for just two clothes","Tunggu sehingga muatan penuh. Setiap kitaran menggunakan elektrik dan air yang hampir sama.","Wait for a full load. Every cycle uses almost the same electricity and water.",[6,7,12],"load",500]]}
 };
-const TIME=60, PENALTY=2, SALT="EWH-YKT231-USM";
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const TIME=60,PENALTY=2,COMBO_N=3,COMBO_GAP=2500,COMBO_BONUS=3,TARIFF=0.5;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{const v=localStorage.getItem("ewh.v1."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("ewh.v1."+k,JSON.stringify(v))}catch(e){}}};
 let lang=store.get("lang","ms");
 const L=()=>lang==="ms"?0:1;
 const t=(k,v={})=>{let s=(T[k]||[k,k])[L()];for(const n in v)s=s.split("{"+n+"}").join(v[n]);return s};
 const tier=s=>s>=15?4:s>=12?3:s>=9?2:s>=5?1:0;
-const titleIdx=s=>s>=15?4:s>=12?3:s>=9?2:s>=5?1:0;
 const TIER_RANGES=["0–4","5–8","9–11","12–14","15"];
-const catName=c=>t({stu:"catStu",lec:"catLec",staff:"catStaff",vis:"catVis"}[c]||"catVis");
-const desaName=d=>d==="out"?t("desaOut"):d==="staff"?t("desaStaff"):d==="other"?t("desaOther"):d;
-const mask=m=>m.length>3?"•••"+m.slice(-3):m;
-let player=null, game=null, last=null;
+const CATK={stu:"catStu",lec:"catLec",staff:"catStaff",vis:"catVis"};
+const catName=c=>t(CATK[c]||"catVis");
+const desaName=d=>d==="out"?t("desaOut"):d==="staff"?t("desaStaff"):d==="other"?t("desaOther"):d||"";
+const rm=v=>"RM"+(v||0).toFixed(2),kwh=v=>(v||0).toFixed(1),watts=w=>w>=1000?(w/1000).toFixed(2).replace(/\.?0+$/,"")+" kW":Math.round(w)+" W";
+const totalW=m=>MAPS[m].spots.reduce((a,s)=>a+s[7],0);
+let sess=null,game=null;
 
 /* sound */
 let ac=null;
 function tone(f,d,type="sine",v=.15,when=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime+when);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+when+d);o.connect(g).connect(ac.destination);o.start(ac.currentTime+when);o.stop(ac.currentTime+when+d)}catch(e){}}
-const sfx={ok(){tone(880,.12,"triangle");tone(1320,.18,"triangle",.15,.08)},bad(){tone(180,.22,"square",.08)},tick(){tone(1000,.05,"square",.05)},go(){tone(660,.15,"triangle");tone(990,.25,"triangle",.15,.15)},end(win){[523,659,784,1047].forEach((f,i)=>tone(f,.25,"triangle",.14,i*.12*(win?1:1.6)))}};
+const sfx={ok(){tone(1800,.03,"square",.06);tone(880,.12,"triangle",.15,.04);tone(1320,.18,"triangle",.15,.12)},bad(){tone(180,.22,"square",.08)},tick(){tone(1000,.05,"square",.05)},go(){tone(660,.15,"triangle");tone(990,.25,"triangle",.15,.15)},combo(){[784,988,1175,1568].forEach((f,i)=>tone(f,.14,"triangle",.14,i*.07))},end(win){[523,659,784,1047].forEach((f,i)=>tone(f,.25,"triangle",.14,i*.12*(win?1:1.6)))}};
 
 /* i18n */
 function applyLang(){
   document.documentElement.lang=lang;
   $$("[data-t]").forEach(el=>el.textContent=t(el.dataset.t));
   $$(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
-  fillDesa($("#fDesa"));fillDesa($("#vDesa"));
+  $$("#plWrap select").forEach(fillDesa);
   renderHome();
-  if(!$("#result").hidden&&last)renderResult();
-  if(!$("#learn").hidden&&last)renderLearn();
-  if(!$("#pledge").hidden)renderPledge();
-  if(!$("#cert").hidden&&last)drawCert();
-  if(!$("#admin").hidden)renderAdmin();
-  if(game)$("#hRoom").textContent=t(MAPS[game.map].name);
+  const cur=($$(".screen").find(s=>!s.hidden)||{}).id;
+  if(sess&&sess.results.length){if(cur==="result")renderResult();if(cur==="duel")renderDuel();if(cur==="learn")renderLearn();if(cur==="cert")drawCerts()}
+  if(cur==="pledge")renderPledge();
+  if(cur==="turn")renderTurn();
+  if(cur==="admin")renderAdmin();
+  updateMode();
 }
 function fillDesa(sel){const v=sel.value;sel.innerHTML=`<option value="">${esc(t("desaPick"))}</option>`+DESA.map(d=>`<option>${esc(d)}</option>`).join("")+["out","staff","other"].map(k=>`<option value="${k}">${esc(desaName(k))}</option>`).join("");sel.value=v}
 
@@ -454,7 +500,7 @@ function show(id){
   if(id==="admin")renderAdmin();
   armIdle();
 }
-function armIdle(){clearTimeout(idle);const cur=$$(".screen").find(s=>!s.hidden);if(cur&&["result","learn","pledge","cert","pick","reg"].includes(cur.id))idle=setTimeout(()=>{player=null;show("home")},150000)}
+function armIdle(){clearTimeout(idle);const cur=$$(".screen").find(s=>!s.hidden);if(cur&&["result","duel","learn","pledge","cert","pick","reg"].includes(cur.id))idle=setTimeout(()=>{sess=null;show("home")},150000)}
 ["pointerdown","keydown"].forEach(e=>document.addEventListener(e,armIdle,{passive:true}));
 
 /* data */
@@ -467,34 +513,51 @@ function renderHome(){
   $("#cPledges").textContent=r.filter(x=>x.pledge).length;
   $("#tierList").innerHTML=[1,2,3,4].map(i=>`<div class="tier${i===4?" top":""}"><b>${TIER_RANGES[i]}</b><span><strong>${esc(t("tier"+i))}</strong> · ${esc(t("title"+i))}</span></div>`).join("");
   const top=ranked().slice(0,10);
-  $("#lbList").innerHTML=top.length?top.map((x,i)=>`<li><span class="n">${i+1}</span><span class="who">${esc(x.name)}<small>${esc(mask(x.matric))} · ${esc(desaName(x.desa))}</small></span><span class="s">${x.score}/15 · ${x.secs}s</span></li>`).join(""):`<li class="none"><p class="empty">${esc(t("lbEmpty"))}</p></li>`;
-  const by={};r.forEach(x=>{if(DESA.includes(x.desa)){(by[x.desa]=by[x.desa]||[]).push(x.score)}});
+  $("#lbList").innerHTML=top.length?top.map((x,i)=>`<li><span class="n">${i+1}</span><span class="who">${esc(x.name)}<small>${esc(desaName(x.desa))} · ${esc(catName(x.cat))}</small></span><span class="s">${x.score}/15 · ${x.secs}s</span></li>`).join(""):`<li class="none"><p class="empty">${esc(t("lbEmpty"))}</p></li>`;
+  const by={};r.forEach(x=>{if(DESA.includes(x.desa))(by[x.desa]=by[x.desa]||[]).push(x.score)});
   const rows=Object.entries(by).map(([d,a])=>[d,a.reduce((p,c)=>p+c,0)/a.length,a.length]).sort((a,b)=>b[1]-a[1]);
   $("#desaList").innerHTML=rows.length?rows.map(([d,avg,n])=>`<div class="bar"><div><span>${esc(d)}</span><span><b>${avg.toFixed(1)}</b>/15 · ${n} ${esc(t("players"))}</span></div><div class="track"><i style="width:${(avg/15*100).toFixed(1)}%"></i></div></div>`).join(""):`<p class="empty">${esc(t("desaEmpty"))}</p>`;
 }
 
 /* registration */
-let preMap=null;
+let preMap=null,mode="solo";
 $$(".lang button").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;store.set("lang",lang);applyLang()});
 $$("[data-go]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.go)));
-$("#startBtn").onclick=()=>{preMap=null;startReg()};
-$$("[data-map]").forEach(b=>b.onclick=()=>{preMap=b.dataset.map;startReg()});
-function startReg(){$("#regForm").reset();$("#fConsent").checked=true;setCat("stu");$("#regErr").textContent="";show("reg");setTimeout(()=>$("#fName").focus(),50)}
-function setCat(v){$$("#fCat button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===v)));if((v==="lec"||v==="staff")&&!$("#fDesa").value)$("#fDesa").value="staff"}
-$$("#fCat button").forEach(b=>b.onclick=()=>setCat(b.dataset.v));
+$("#plWrap").innerHTML=[1,2].map(n=>`<fieldset class="pl" id="pl${n}"><legend data-t="p${n}"></legend>
+  <label class="f"><span data-t="name"></span><input id="fName${n}" autocomplete="${n===1?"name":"off"}" maxlength="40"></label>
+  <div class="f" style="font-weight:600;margin-bottom:14px"><span data-t="cat"></span><div class="seg" id="fCat${n}">${Object.keys(CATK).map((v,i)=>`<button type="button" data-v="${v}" aria-pressed="${i===0}" data-t="${CATK[v]}"></button>`).join("")}</div></div>
+  <label class="f"><span data-t="desaLabel"></span><select id="fDesa${n}"></select></label></fieldset>`).join("");
+function setCat(n,v){$$(`#fCat${n} button`).forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===v)));const d=$(`#fDesa${n}`);if((v==="lec"||v==="staff")&&!d.value)d.value="staff"}
+[1,2].forEach(n=>$$(`#fCat${n} button`).forEach(b=>b.onclick=()=>setCat(n,b.dataset.v)));
+function updateMode(){$$("#fMode button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===mode)));$("#pl2").hidden=mode!=="duel";$(".duelNote").hidden=mode!=="duel";$("#regForm").classList.toggle("solo",mode!=="duel")}
+$$("#fMode button").forEach(b=>b.onclick=()=>{mode=b.dataset.v;updateMode()});
+function startReg(m){mode=m;$("#regForm").reset();$("#fConsent").checked=true;[1,2].forEach(n=>setCat(n,"stu"));$("#regErr").textContent="";updateMode();show("reg");setTimeout(()=>$("#fName1").focus(),50)}
+$("#startBtn").onclick=()=>{preMap=null;startReg("solo")};
+$("#duelBtn").onclick=()=>{preMap=null;startReg("duel")};
+$$("[data-map]").forEach(b=>b.onclick=()=>{preMap=b.dataset.map;startReg("solo")});
 $("#regForm").onsubmit=e=>{
   e.preventDefault();
-  const name=$("#fName").value.trim().replace(/\s+/g," "),matric=$("#fMatric").value.trim().toUpperCase(),desa=$("#fDesa").value;
-  const cat=$$("#fCat button").find(b=>b.getAttribute("aria-pressed")==="true").dataset.v;
-  const err=!name?"errName":!/^[A-Z0-9]{4,12}$/.test(matric)?"errMatric":!desa?"errDesa":"";
-  if(err){$("#regErr").textContent=t(err);return}
-  player={name,matric,cat,desa,consent:$("#fConsent").checked};
-  if(preMap)startGame(preMap);else show("pick");
+  const players=[];
+  for(const n of mode==="duel"?[1,2]:[1]){
+    const name=$(`#fName${n}`).value.trim().replace(/\s+/g," "),desa=$(`#fDesa${n}`).value,cat=$$(`#fCat${n} button`).find(b=>b.getAttribute("aria-pressed")==="true").dataset.v;
+    if(!name){$("#regErr").textContent=(mode==="duel"?t("p"+n)+": ":"")+t("errName");$(`#fName${n}`).focus();return}
+    if(!desa){$("#regErr").textContent=(mode==="duel"?t("p"+n)+": ":"")+t("errDesa");$(`#fDesa${n}`).focus();return}
+    players.push({name,cat,desa});
+  }
+  sess={mode,players,consent:$("#fConsent").checked,map:null,results:[],turn:0};
+  if(preMap){sess.map=preMap;nextTurn()}else show("pick");
 };
-$$("[data-play]").forEach(b=>b.onclick=()=>startGame(b.dataset.play));
+$$("[data-play]").forEach(b=>b.onclick=()=>{if(!sess)return show("home");sess.map=b.dataset.play;sess.turn=0;sess.results=[];nextTurn()});
+
+/* turns */
+function nextTurn(){if(sess.mode==="duel"){show("turn");renderTurn()}else startGame()}
+function renderTurn(){const p=sess.players;$("#tRoom").textContent=t(MAPS[sess.map].name);$("#tName").textContent=p[sess.turn].name;
+  $("#tMsg").textContent=sess.turn===0?t("turnFirst",{a:p[0].name,b:p[1].name}):t("turnNext",{a:p[0].name,b:p[1].name})}
+$("#tGo").onclick=()=>startGame();
 
 /* game */
 const stage=$("#stage"),svg=$("#gSvg"),swrap=$("#swrap");let rot=false;
+const DEFS='<defs><radialGradient id="dimG"><stop offset="0" stop-color="#140a28" stop-opacity=".62"/><stop offset=".7" stop-color="#140a28" stop-opacity=".35"/><stop offset="1" stop-color="#140a28" stop-opacity="0"/></radialGradient></defs>';
 function fitStage(){
   if($("#game").hidden)return;
   const side=innerWidth>innerHeight&&innerHeight<=520;document.body.classList.toggle("side",side);
@@ -509,97 +572,123 @@ function fitStage(){
   stage.style.transform=rot?"rotate(90deg)":"none";
 }
 addEventListener("resize",fitStage);addEventListener("orientationchange",()=>setTimeout(fitStage,250));
-function startGame(map){
-  const M=MAPS[map];
-  game={map,found:[],misses:0,left:TIME,start:0,running:false,timer:null};
-  $("#gImg").src=M.img;$("#hRoom").textContent=t(M.name);$("#hFound").textContent="0";$("#hTime").textContent=TIME;$("#hTime").classList.remove("low");$("#hBar").style.width="100%";svg.innerHTML="";
+function startGame(){
+  const M=MAPS[sess.map],p=sess.players[sess.turn];
+  game={found:[],misses:0,combos:0,streak:0,lastHit:0,total:totalW(sess.map),rate:totalW(sess.map),kwh:0,left:TIME,running:false,timer:null};
+  $("#gImg").src=M.img;$("#hRoom").textContent=t(M.name)+(sess.mode==="duel"?" · "+p.name:"");$("#hFound").textContent="0";$("#hTime").textContent=TIME;$("#hTime").classList.remove("low");$("#hBar").style.width="100%";svg.innerHTML=DEFS;
+  updateMeter();tintRoom();
   show("game");fitStage();
   const cv=$("#cover");cv.hidden=false;let n=3;
   const step=()=>{if(!game)return;if(n>0){cv.innerHTML=`<div>${n}<small>${esc(t("ready"))}</small></div>`;sfx.tick();n--;setTimeout(step,800)}else{cv.innerHTML=`<div>${esc(t("go"))}</div>`;sfx.go();setTimeout(()=>{cv.hidden=true;run()},500)}};
   step();
 }
+function updateMeter(){const f=game.total?game.rate/game.total:0;const b=$("#mBar");b.style.width=(f*100)+"%";b.style.background=f>.66?"var(--bad)":f>.33?"#e5a800":"var(--ok)";
+  $("#mTxt").textContent=`${watts(game.rate)} · ${rm(game.kwh*TARIFF)} ${t("wasting")}`}
+function tintRoom(){const p=game.found.length/15;$("#gTint").style.background=`rgba(255,150,0,${(.13*(1-p)).toFixed(3)})`;$("#gTint").style.boxShadow=`inset 0 0 0 ${Math.round(p*10)}px rgba(23,138,76,${(.55*p).toFixed(2)})`;
+  if(p>0)$("#gTint").style.background=`linear-gradient(rgba(30,160,90,${(.14*p).toFixed(3)}),rgba(30,160,90,${(.14*p).toFixed(3)})),rgba(255,150,0,${(.13*(1-p)).toFixed(3)})`}
 function run(){
-  game.running=true;game.start=performance.now();game.end=game.start+TIME*1000;
-  const tickFn=()=>{if(!game||!game.running)return;const left=Math.max(0,(game.end-performance.now())/1000);const s=Math.ceil(left);
+  game.running=true;game.start=performance.now();game.end=game.start+TIME*1000;game.lastT=game.start;
+  const tickFn=()=>{if(!game||!game.running)return;const now=performance.now(),left=Math.max(0,(game.end-now)/1000),s=Math.ceil(left);
+    game.kwh+=game.rate/1000*((now-game.lastT)/1000);game.lastT=now;updateMeter();
     if(s!==game.left){game.left=s;$("#hTime").textContent=s;$("#hTime").classList.toggle("low",s<=10);if(s<=10&&s>0)sfx.tick()}
-    $("#hBar").style.width=(left/TIME*100)+"%";
+    $("#hBar").style.width=Math.min(100,left/TIME*100)+"%";
     if(left<=0)finish(false);};
   game.timer=setInterval(tickFn,100);tickFn();
 }
-function ringSVG(regs,cls,num,turn){
-  const c=regs.map(([x,y,r])=>`<circle class="ring ${cls}" cx="${x}" cy="${y}" r="${r}"/>`).join("");
-  const [x,y,r]=regs[0];const bx=Math.min(1000,x+r*.75),by=Math.max(24,y-r*.75);
-  return c+`<g class="badge"><circle cx="${bx}" cy="${by}" r="17"/><text x="${bx}" y="${by+8}" text-anchor="middle"${turn?` transform="rotate(-90 ${bx} ${by})"`:""}>${num}</text></g>`;
+function badge(regs,num,turn){const [x,y,r]=regs[0];const bx=Math.min(1000,x+r*.75),by=Math.max(24,y-r*.75);
+  return `<g class="badge"><circle cx="${bx}" cy="${by}" r="17"/><text x="${bx}" y="${by+8}" text-anchor="middle"${turn?` transform="rotate(-90 ${bx} ${by})"`:""}>${num}</text></g>`}
+function ringSVG(regs,cls,num,turn){return regs.map(([x,y,r])=>`<circle class="ring ${cls}" cx="${x}" cy="${y}" r="${r}"/>`).join("")+badge(regs,num,turn)}
+function fixSVG(spot,num,turn){
+  const [regs,,,,,,fx]=spot;let out="";
+  if(fx==="dim"||fx==="screen")out+=regs.map(([x,y,r])=>`<circle class="dim" cx="${x}" cy="${y}" r="${r*1.3}"/>`).join("");
+  out+=ringSVG(regs,"ok fixed",num,turn);
+  const [x,y,r]=regs[0],lab=FX[fx][L()],w=lab.length*14+26,ly=Math.min(745,y+r*.55);
+  out+=`<g class="fixlab"${turn?` transform="rotate(-90 ${x} ${ly})"`:""}><rect x="${x-w/2}" y="${ly-16}" width="${w}" height="32" rx="16"/><text x="${x}" y="${ly+7}" text-anchor="middle">${esc(lab)}</text></g>`;
+  return out;
 }
-function popAt(px,py,txt,cls){const d=document.createElement("div");d.className="pop "+cls;d.textContent=txt;d.style.left=px+"px";d.style.top=py+"px";swrap.appendChild(d);setTimeout(()=>d.remove(),900)}
+function popAt(px,py,txt,cls){const d=document.createElement("div");d.className="pop "+cls;d.textContent=txt;d.style.left=px+"px";d.style.top=py+"px";swrap.appendChild(d);setTimeout(()=>d.remove(),cls.includes("combo")?1300:900)}
 swrap.addEventListener("pointerdown",e=>{
   if(!game||!game.running)return;e.preventDefault();
   const b=swrap.getBoundingClientRect(),u=e.clientX-b.left,v=e.clientY-b.top;
   const sx=1024/(rot?b.height:b.width),ix=rot?v/b.height*1024:u/b.width*1024,iy=rot?(b.width-u)/b.width*765:v/b.height*765;
-  const tol=22*sx;let best=-1,bd=1e9;
-  MAPS[game.map].spots.forEach((s,i)=>s[0].forEach(([x,y,r])=>{const d=Math.hypot(ix-x,iy-y);if(d<=Math.max(r*1.1,tol)&&d<bd){bd=d;best=i}}));
-  const px=u,py=v;
-  if(best<0){game.misses++;game.end-=PENALTY*1000;popAt(px,py,"−"+PENALTY+"s","bad");sfx.bad();return}
+  const tol=22*sx,spots=MAPS[sess.map].spots;let best=-1,bd=1e9;
+  spots.forEach((s,i)=>s[0].forEach(([x,y,r])=>{const d=Math.hypot(ix-x,iy-y);if(d<=Math.max(r*1.1,tol)&&d<bd){bd=d;best=i}}));
+  if(best<0){game.misses++;game.streak=0;game.end-=PENALTY*1000;popAt(u,v,"−"+PENALTY+"s","bad");sfx.bad();return}
   if(game.found.includes(best))return;
-  game.found.push(best);svg.insertAdjacentHTML("beforeend",ringSVG(MAPS[game.map].spots[best][0],"",game.found.length,rot));
-  $("#hFound").textContent=game.found.length;popAt(px,py,"+1","good");sfx.ok();
-  if(game.found.length===15)setTimeout(()=>finish(true),400);
+  const now=performance.now();
+  game.found.push(best);game.rate=Math.max(0,game.rate-spots[best][7]);
+  svg.insertAdjacentHTML("beforeend",fixSVG(spots[best],game.found.length,rot));
+  $("#hFound").textContent=game.found.length;updateMeter();tintRoom();sfx.ok();
+  game.streak=(game.streak&&now-game.lastHit<=COMBO_GAP)?game.streak+1:1;game.lastHit=now;
+  if(game.streak>=COMBO_N&&game.found.length<15){game.streak=0;game.combos++;game.end+=COMBO_BONUS*1000;popAt(b.width/2,b.height/2,t("combo"),"combo");setTimeout(sfx.combo,120)}
+  else popAt(u,v,"−"+watts(spots[best][7]),"good");
+  if(game.found.length===15)setTimeout(()=>finish(true),500);
 });
 $("#finishBtn").onclick=()=>{if(game&&game.running)finish(false)};
 
-function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
-const b36=(n,l)=>n.toString(36).toUpperCase().padStart(l,"0").slice(-l);
-function makeCode(map,score,matric,ts){const tt=b36(Math.floor(ts/60000)%1296,2);const m=map==="dorm"?"D":"H";return `${m}${String(score).padStart(2,"0")}-${tt}${b36(hash(`${SALT}|${m}|${score}|${tt}|${matric}`)%1296,2)}`}
-function checkCode(code,matric){const m=/^([DH])(\d{2})-?([0-9A-Z]{2})([0-9A-Z]{2})$/.exec(code.toUpperCase().replace(/\s/g,""));if(!m)return null;const score=+m[2];if(score>15)return null;
-  return b36(hash(`${SALT}|${m[1]}|${score}|${m[3]}|${matric}`)%1296,2)===m[4]?{map:m[1]==="D"?"dorm":"house",score,code:`${m[1]}${m[2]}-${m[3]}${m[4]}`}:null}
-
 function finish(all){
   if(!game||!game.running)return;game.running=false;clearInterval(game.timer);
-  const secs=Math.min(TIME,Math.round((performance.now()-game.start)/1000));
-  const score=game.found.length,ts=Date.now();
+  const secs=Math.round((performance.now()-game.start)/1000),score=game.found.length,ts=Date.now(),p=sess.players[sess.turn];
   const cv=$("#cover");cv.hidden=false;cv.innerHTML=`<div>${esc(t(all?"allFound":"timeUp"))}</div>`;sfx.end(all);
-  last={id:ts.toString(36),ts,...player,map:game.map,score,secs,misses:game.misses,found:game.found.slice(),tier:tier(score),pledge:false,via:"booth",code:makeCode(game.map,score,player.matric,ts)};
-  const r=recs();r.push(last);saveRecs(r);
+  const rec={id:ts.toString(36)+sess.turn,ts,name:p.name,cat:p.cat,desa:p.desa,consent:sess.consent,map:sess.map,score,secs,misses:game.misses,combos:game.combos,kwh:+game.kwh.toFixed(2),rm:+(game.kwh*TARIFF).toFixed(2),found:game.found.slice(),tier:tier(score),pledge:false,mode:sess.mode,vs:sess.mode==="duel"?sess.players[1-sess.turn].name:null};
+  const r=recs();r.push(rec);saveRecs(r);sess.results.push(rec);
   game=null;
-  setTimeout(()=>{show("result");renderResult();if(last.score>=12)confetti()},1300);
+  setTimeout(()=>{
+    if(sess.mode==="duel"&&sess.turn===0){sess.turn=1;nextTurn();return}
+    if(sess.mode==="duel"){show("duel");renderDuel();if(Math.max(...sess.results.map(x=>x.score))>=12)confetti()}
+    else{show("result");renderResult();if(rec.score>=12)confetti()}
+  },1300);
 }
 function renderResult(){
-  $("#rHead").textContent=t(MAPS[last.map].name);
-  $("#rScore").textContent=last.score;
-  $("#rTitle").textContent=t("title"+titleIdx(last.score));
-  $("#rPrize").textContent=(last.tier?"🎁 ":"")+t("tier"+last.tier);
-  const i=ranked().findIndex(x=>x.id===last.id);$("#rRank").textContent=i>=0?t("rank",{n:i+1}):"";
-  $("#rCode").textContent=last.code;
-  $("#rWho").textContent=`${last.name} · ${last.matric} · ${desaName(last.desa)}`;
+  const r=sess.results[0];
+  $("#rHead").textContent=t(MAPS[r.map].name);
+  $("#rWho").textContent=`${r.name} · ${desaName(r.desa)}`;
+  $("#rScore").textContent=r.score;
+  $("#rTitle").textContent=t("title"+tier(r.score));
+  $("#rPrize").textContent=t("tier"+r.tier);
+  const i=ranked().findIndex(x=>x.id===r.id);$("#rRank").textContent=i>=0?t("rank",{n:i+1}):"";
+  $("#rWaste").textContent=t("wasteLine",{rm:rm(r.rm),kwh:kwh(r.kwh)});
+  $("#rCombo").textContent=r.combos?t("comboLine",{n:r.combos,s:r.combos*COMBO_BONUS}):"";
 }
-$("#toLearn").onclick=()=>{show("learn");renderLearn()};
+function duelWinner(){const [a,b]=sess.results;if(a.score!==b.score)return a.score>b.score?0:1;if(a.secs!==b.secs)return a.secs<b.secs?0:1;return -1}
+function renderDuel(){
+  const w=duelWinner();$("#dRoom").textContent=t(MAPS[sess.map].name);
+  $("#dWin").textContent=w<0?t("tie"):t("win",{n:sess.results[w].name});
+  $("#dCards").innerHTML=sess.results.map((r,i)=>`<div class="pc${i===w?" win":""}">${i===w?`<div class="wtag">${esc(t("winner"))}</div>`:""}<strong class="pn">${esc(r.name)}</strong><span class="note">${esc(desaName(r.desa))}</span>
+    <div class="big"><span>${r.score}</span><small>/15</small></div><div class="note">${esc(t("secs",{s:r.secs}))}${r.combos?" · "+esc(t("comboLine",{n:r.combos,s:r.combos*COMBO_BONUS})):""}</div>
+    <div class="titleTag">${esc(t("title"+tier(r.score)))}</div><div class="prize">${esc(t("tier"+r.tier))}</div><p class="note">${esc(t("wasteLine",{rm:rm(r.rm),kwh:kwh(r.kwh)}))}</p></div>`).join("");
+}
+$$("[data-learn]").forEach(b=>b.onclick=()=>{show("learn");renderLearn()});
 
 /* learn */
 let hl=-1;
 function renderLearn(){
-  const M=MAPS[last.map];$("#lImg").src=M.img;
-  $("#lSvg").innerHTML=M.spots.map((s,i)=>ringSVG(s[0],(last.found.includes(i)?"ok":"miss")+(i===hl?" hl":""),i+1)).join("");
-  const order=M.spots.map((s,i)=>i).sort((a,b)=>last.found.includes(a)-last.found.includes(b));
-  $("#lItems").innerHTML=order.map(i=>{const s=M.spots[i],f=last.found.includes(i);return `<li class="${f?"":"miss"}"><button data-i="${i}" class="${i===hl?"on":""}"><span class="k">${i+1}</span><span><strong>${esc(s[1+L()])}</strong><span>${esc(s[3+L()])}</span><em>SDG ${s[5].join(" · ")}</em></span></button></li>`}).join("");
+  const M=MAPS[sess.map],F=new Set(sess.results.flatMap(r=>r.found));$("#lImg").src=M.img;
+  $("#lSvg").innerHTML=M.spots.map((s,i)=>ringSVG(s[0],(F.has(i)?"ok":"miss")+(i===hl?" hl":""),i+1)).join("");
+  const order=M.spots.map((s,i)=>i).sort((a,b)=>F.has(a)-F.has(b));
+  $("#lItems").innerHTML=order.map(i=>{const s=M.spots[i];return `<li class="${F.has(i)?"":"miss"}"><button data-i="${i}" class="${i===hl?"on":""}"><span class="k">${i+1}</span><span><strong>${esc(s[1+L()])}</strong><span>${esc(s[3+L()])}</span><em>SDG ${s[5].join(" · ")} · ≈ ${watts(s[7])}</em></span></button></li>`}).join("");
   $$("#lItems button").forEach(b=>b.onclick=()=>{hl=+b.dataset.i;renderLearn();if(innerWidth<900)$("#lStage").scrollIntoView({behavior:"smooth",block:"center"})});
 }
 
 /* pledge */
-function renderPledge(){if(!last)return;$("#pText").textContent=t("pledgeText",{name:last.name});
+function renderPledge(){if(!sess||!sess.results.length)return;const n=sess.results.map(r=>r.name);
+  $("#pText").textContent=n.length>1?t("pledgeTextDuo",{a:n[0],b:n[1]}):t("pledgeText",{name:n[0]});
+  $("#pledgeBtn").textContent=t(n.length>1?"pledgeBtn":"pledgeBtn1");
   const was=$$("#pHabits input").map(i=>i.checked);
   $("#pHabits").innerHTML=HABITS.map((h,i)=>`<label class="check"><input type="checkbox" value="${i}"${was[i]?" checked":""}><span>${esc(h[L()])}</span></label>`).join("");$("#pErr").textContent=""}
-$("#skipBtn").onclick=()=>{player=null;show("home")};
+$("#skipBtn").onclick=()=>{sess=null;show("home")};
 $("#pledgeBtn").onclick=()=>{
   const picks=$$("#pHabits input").filter(i=>i.checked).map(i=>+i.value);
   if(!picks.length){$("#pErr").textContent=t("pledgeErr");return}
-  const r=recs(),x=r.find(q=>q.id===last.id);if(x){x.pledge=true;x.habits=picks;saveRecs(r)}last.pledge=true;last.habits=picks;
-  show("cert");drawCert();
+  const ids=sess.results.map(r=>r.id),r=recs();r.forEach(x=>{if(ids.includes(x.id)){x.pledge=true;x.habits=picks}});saveRecs(r);
+  sess.results.forEach(x=>{x.pledge=true;x.habits=picks});
+  show("cert");drawCerts();
 };
 
 /* certificate */
-let certBlob=null;
+let certBlobs=[];
 function wrapText(c,txt,x,y,max,lh){const w=txt.split(" ");let line="";for(const word of w){const tst=line?line+" "+word:word;if(c.measureText(tst).width>max&&line){c.fillText(line,x,y);line=word;y+=lh}else line=tst}c.fillText(line,x,y);return y}
-function drawCert(){
+function certCanvas(r){
   const W=1600,H=1130,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
   c.fillStyle="#fbf8f2";c.fillRect(0,0,W,H);
   c.fillStyle="#4b1d78";c.fillRect(0,0,W,40);c.fillRect(0,H-40,W,40);c.fillRect(0,0,40,H);c.fillRect(W-40,0,40,H);
@@ -610,21 +699,26 @@ function drawCert(){
   let lx=W/2-tw0/2;lg.forEach((i,j)=>{c.drawImage(i,lx,100+(lh[0]-lh[j])/2,ws[j],lh[j]);lx+=ws[j]+gap});
   c.fillStyle="#4b1d78";c.font=`800 58px ${F}`;c.fillText(t("certHead"),W/2,330);
   c.fillStyle="#5f5670";c.font=`500 30px ${F}`;c.fillText(t("certGiven"),W/2,395);
-  c.fillStyle="#1d1430";let nm=last.name,fs=76;c.font=`700 ${fs}px ${F}`;while(c.measureText(nm).width>W-300&&fs>40){fs-=4;c.font=`700 ${fs}px ${F}`}c.fillText(nm,W/2,495);
-  c.fillStyle="#5f5670";c.font=`500 30px ${F}`;c.fillText(`${last.matric} · ${desaName(last.desa)}`,W/2,550);
-  c.fillStyle="#1d1430";c.font=`500 32px ${F}`;let y=wrapText(c,t("certFor",{s:last.score})+" "+t("certPledge"),W/2,625,W-360,46);
-  const tt=t("title"+titleIdx(last.score));c.font=`700 36px ${F}`;const tw=c.measureText(tt).width+70;
+  c.fillStyle="#1d1430";let fs=76;c.font=`700 ${fs}px ${F}`;while(c.measureText(r.name).width>W-300&&fs>40){fs-=4;c.font=`700 ${fs}px ${F}`}c.fillText(r.name,W/2,495);
+  c.fillStyle="#5f5670";c.font=`500 30px ${F}`;c.fillText(`${desaName(r.desa)} · ${catName(r.cat)}`,W/2,550);
+  c.fillStyle="#1d1430";c.font=`500 32px ${F}`;let y=wrapText(c,t("certFor",{s:r.score})+" "+t("certPledge"),W/2,625,W-360,46);
+  const tt=t("title"+tier(r.score));c.font=`700 36px ${F}`;const tw=c.measureText(tt).width+70;
   c.fillStyle="#4b1d78";c.beginPath();c.roundRect?c.roundRect(W/2-tw/2,y+40,tw,70,35):c.rect(W/2-tw/2,y+40,tw,70);c.fill();c.fillStyle="#fff";c.fillText(tt,W/2,y+88);
-  const sd=[[7,"#e5a800"],[12,"#bf8b2e"],[13,"#3f7e44"]];sd.forEach(([n,col],i)=>{const x=W/2-195+i*130;c.fillStyle=col;c.fillRect(x,880,110,90);c.fillStyle="#fff";c.font=`800 24px ${F}`;c.fillText("SDG",x+55,915);c.font=`800 36px ${F}`;c.fillText(n,x+55,955)});
-  c.fillStyle="#5f5670";c.font=`500 24px ${F}`;
-  const d=new Date(last.ts);c.fillText(`Energy Waste Hunt · ${t("appSub")} · ${d.toLocaleDateString(lang==="ms"?"ms-MY":"en-GB",{day:"numeric",month:"long",year:"numeric"})}`,W/2,1035);
-  $("#certImg").src=cv.toDataURL("image/png");cv.toBlob(b=>certBlob=b,"image/png");$("#certErr").textContent="";
+  [[7,"#e5a800"],[12,"#bf8b2e"],[13,"#3f7e44"]].forEach(([n,col],i)=>{const x=W/2-195+i*130;c.fillStyle=col;c.fillRect(x,880,110,90);c.fillStyle="#fff";c.font=`800 24px ${F}`;c.fillText("SDG",x+55,915);c.font=`800 36px ${F}`;c.fillText(n,x+55,955)});
+  c.fillStyle="#5f5670";c.font=`500 23px ${F}`;
+  const d=new Date(r.ts);c.fillText(`Energy Waste Hunt · ${t("appSub")} · USM · ${d.toLocaleDateString(lang==="ms"?"ms-MY":"en-GB",{day:"numeric",month:"long",year:"numeric"})}`,W/2,1035);
+  return cv;
+}
+function drawCerts(){
+  certBlobs=[];$("#certErr").textContent="";
+  $("#certList").innerHTML=sess.results.map((r,i)=>`<div class="certItem"><img class="certImg" id="cImg${i}" alt=""><button class="btn alt" data-save="${i}"></button></div>`).join("");
+  sess.results.forEach((r,i)=>{const cv=certCanvas(r);$("#cImg"+i).src=cv.toDataURL("image/png");cv.toBlob(b=>certBlobs[i]=b,"image/png");const b=$(`[data-save="${i}"]`);b.textContent=t("saveCert",{n:r.name});
+    b.onclick=async()=>{if(!certBlobs[i])return;const ok=await saveFile(`sijil-energy-waste-hunt-${r.name.replace(/[^\w]+/g,"-").toLowerCase()}.png`,certBlobs[i]);if(!ok)$("#certErr").textContent=t("saveFail")}});
 }
 async function saveFile(filename,data){
   try{if(window.claude&&typeof window.claude.use==="function"){const dl=await window.claude.use("downloads");if(dl){await dl.save({filename,data});return true}}}catch(e){if(e&&e.code==="declined")return false}
   try{const blob=data instanceof Blob?data:new Blob([data],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return true}catch(e){return false}
 }
-$("#saveCert").onclick=async()=>{if(!certBlob)return;const ok=await saveFile(`sijil-energy-waste-hunt-${last.matric}.png`,certBlob);if(!ok)$("#certErr").textContent=t("saveFail")};
 
 /* confetti */
 function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const cv=$("#confetti"),c=cv.getContext("2d");cv.width=innerWidth;cv.height=innerHeight;
@@ -641,33 +735,23 @@ function dialog({title,text="",input=false,yes,no}){return new Promise(res=>{
 
 /* admin */
 $("#crewBtn").onclick=async()=>{const pin=await dialog({title:t("pinTitle"),input:true});if(pin==null)return;if(pin===store.get("pin","2310"))show("admin");else dialog({title:t("wrongPin"),yes:t("ok"),no:t("close")})};
+const modeTxt=x=>x.mode==="duel"&&x.vs?t("duelVs",{n:x.vs}):t("solo");
 function renderAdmin(){
   const r=recs(),n=r.length,avg=n?(r.reduce((p,x)=>p+x.score,0)/n).toFixed(1):"0";
-  $("#aStats").innerHTML=[[n,"statPlayers"],[avg,"statAvg"],[r.filter(x=>x.pledge).length,"statPledge"],[r.filter(x=>x.tier===4).length,"statGrand"]].map(([v,k])=>`<div class="stat"><b>${esc(v)}</b><span>${esc(t(k))}</span></div>`).join("");
+  $("#aStats").innerHTML=[[n,"statPlayers"],[avg,"statAvg"],[r.filter(x=>x.pledge).length,"statPledge"],[Math.round(r.filter(x=>x.mode==="duel").length/2),"statDuel"]].map(([v,k])=>`<div class="stat"><b>${esc(v)}</b><span>${esc(t(k))}</span></div>`).join("");
   $("#aPrizes").innerHTML=[1,2,3,4].map(i=>`<div class="tier${i===4?" top":""}"><b>${r.filter(x=>x.tier===i).length}</b><span>${esc(t("tier"+i))} (${TIER_RANGES[i]})</span></div>`).join("");
-  const cols=["thTime","thName","thMatric","thCat","thDesa","thRoom","thScore","thSecs","thTier","thPledge","thVia",""];
+  const cols=["thTime","thName","thCat","thDesa","thRoom","thScore","thSecs","thCombo","thTier","thMode","thPledge",""];
   $("#aHead").innerHTML=cols.map(k=>`<th>${k?esc(t(k)):""}</th>`).join("");
-  $("#aBody").innerHTML=r.length?r.slice().reverse().map(x=>`<tr><td>${esc(new Date(x.ts).toLocaleString(lang==="ms"?"ms-MY":"en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}))}</td><td>${esc(x.name)}</td><td>${esc(x.matric)}</td><td>${esc(catName(x.cat))}</td><td>${esc(desaName(x.desa))}</td><td>${esc(t(MAPS[x.map].name))}</td><td class="num">${x.score}</td><td class="num">${x.secs??""}</td><td>${esc(t("tier"+x.tier))}</td><td>${esc(t(x.pledge?"yes":"no"))}</td><td>${esc(t(x.via==="phone"?"viaPhone":"viaBooth"))}</td><td><button data-del="${esc(x.id)}">${esc(t("del"))}</button></td></tr>`).join(""):`<tr><td colspan="12">${esc(t("noRecords"))}</td></tr>`;
-  $$("[data-del]").forEach(b=>b.onclick=async()=>{const x=recs().find(q=>q.id===b.dataset.del);if(!x)return;const ok=await dialog({title:t("del")+"?",text:`${x.name} · ${x.matric} · ${x.score}/15`,yes:t("del")});if(ok){saveRecs(recs().filter(q=>q.id!==x.id));renderAdmin()}});
+  $("#aBody").innerHTML=r.length?r.slice().reverse().map(x=>`<tr><td>${esc(new Date(x.ts).toLocaleString(lang==="ms"?"ms-MY":"en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}))}</td><td>${esc(x.name)}</td><td>${esc(catName(x.cat))}</td><td>${esc(desaName(x.desa))}</td><td>${esc(t(MAPS[x.map].name))}</td><td class="num">${x.score}</td><td class="num">${x.secs??""}</td><td class="num">${x.combos??""}</td><td>${esc(t("tier"+x.tier))}</td><td>${esc(modeTxt(x))}</td><td>${esc(t(x.pledge?"yes":"no"))}</td><td><button data-del="${esc(x.id)}">${esc(t("del"))}</button></td></tr>`).join(""):`<tr><td colspan="12">${esc(t("noRecords"))}</td></tr>`;
+  $$("[data-del]").forEach(b=>b.onclick=async()=>{const x=recs().find(q=>q.id===b.dataset.del);if(!x)return;const ok=await dialog({title:t("del")+"?",text:`${x.name} · ${x.score}/15`,yes:t("del")});if(ok){saveRecs(recs().filter(q=>q.id!==x.id));renderAdmin()}});
 }
-function csv(){const head=["Time","Name","Matric","Category","Desasiswa","Room","Score","Seconds","WrongTaps","Reward","Title","Pledge","Habits","Source","ClaimCode"];
+function csv(){const head=["Time","Name","Category","Desasiswa","Room","Score","Seconds","WrongTaps","Combos","WastedRM","Reward","Title","Mode","Opponent","Pledge","Habits"];
   const q=v=>{const s=String(v??"");return /[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
-  return "﻿"+[head,...recs().map(x=>[new Date(x.ts).toLocaleString("en-GB"),x.name,x.matric,T[{stu:"catStu",lec:"catLec",staff:"catStaff",vis:"catVis"}[x.cat]||"catVis"][1],x.desa,x.map,x.score,x.secs??"",x.misses??"",T["tier"+x.tier][1],T["title"+titleIdx(x.score)][1],x.pledge?"Yes":"No",(x.habits||[]).map(i=>HABITS[i][1]).join("; "),x.via,x.code])].map(r=>r.map(q).join(",")).join("\r\n")}
+  return "﻿"+[head,...recs().map(x=>[new Date(x.ts).toLocaleString("en-GB"),x.name,T[CATK[x.cat]||"catVis"][1],x.desa,x.map,x.score,x.secs??"",x.misses??"",x.combos??"",x.rm??"",T["tier"+x.tier][1],T["title"+tier(x.score)][1],x.mode==="duel"?"Challenge":"Solo",x.vs||"",x.pledge?"Yes":"No",(x.habits||[]).map(i=>HABITS[i][1]).join("; ")])].map(r=>r.map(q).join(",")).join("\r\n")}
 $("#csvBtn").onclick=async()=>{const d=new Date(),f=`energy-waste-hunt-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.csv`;const ok=await saveFile(f,csv());$("#aMsg").textContent=t(ok?"saved":"saveFail")};
 $("#copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(csv().slice(1));$("#aMsg").textContent=t("copied")}catch(e){$("#aMsg").textContent=t("saveFail")}};
-$("#clearBtn").onclick=async()=>{const ok=await dialog({title:t("clearAll"),text:t("confirmClear"),yes:t("del")});if(ok){saveRecs([]);store.set("claimed",[]);renderAdmin()}};
+$("#clearBtn").onclick=async()=>{const ok=await dialog({title:t("clearAll"),text:t("confirmClear"),yes:t("del")});if(ok){saveRecs([]);renderAdmin()}};
 $("#pinForm").onsubmit=e=>{e.preventDefault();const p=$("#newPin").value.trim();if(!/^\d{4,8}$/.test(p)){$("#pinMsg").textContent=t("pinBad");return}store.set("pin",p);$("#newPin").value="";$("#pinMsg").textContent=t("pinSaved")};
-$("#vForm").onsubmit=e=>{e.preventDefault();const msg=$("#vMsg");msg.className="err";
-  const name=$("#vName").value.trim(),matric=$("#vMatric").value.trim().toUpperCase(),desa=$("#vDesa").value;
-  if(!name){msg.textContent=t("errName");return}if(!/^[A-Z0-9]{4,12}$/.test(matric)){msg.textContent=t("errMatric");return}if(!desa){msg.textContent=t("errDesa");return}
-  const v=checkCode($("#vCode").value,matric);if(!v){msg.textContent=t("codeBad");return}
-  const claimed=store.get("claimed",[]),key=v.code+"|"+matric;
-  if(claimed.includes(key)||recs().some(x=>x.code===v.code&&x.matric===matric)){msg.textContent=t("codeUsed");return}
-  claimed.push(key);store.set("claimed",claimed);
-  const ts=Date.now(),cat=desa==="staff"?"staff":"stu";
-  const r=recs();r.push({id:ts.toString(36),ts,name,matric,cat,desa,consent:true,map:v.map,score:v.score,secs:null,misses:null,found:[],tier:tier(v.score),pledge:false,via:"phone",code:v.code});saveRecs(r);
-  msg.className="ok";msg.textContent=t("codeOk",{s:v.score,t:t("tier"+tier(v.score))});$("#vForm").reset();renderAdmin();
-};
 
 /* misc */
 $("#fsBtn").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){}};
