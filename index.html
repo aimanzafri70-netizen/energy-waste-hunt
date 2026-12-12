@@ -195,8 +195,9 @@ td button{border:0;background:none;color:var(--bad);cursor:pointer;min-height:36
 .dlg h3{color:var(--p);font-size:22px;margin-bottom:12px}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
 @media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.qrside{display:none}.learn{grid-template-columns:1fr}.items{max-height:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:820px){.logos .comm{display:none}}
+@media (max-width:600px){.topbar{gap:8px;padding:10px 12px}.logos{gap:8px}.lang button{padding:6px 9px;min-height:40px}.icon{width:40px;height:40px}}
 @media (max-width:600px){.maps,.grid2,.sdgs{grid-template-columns:1fr}.brand{display:none}.logos img{height:32px}.logos{padding:5px 8px}.seg{grid-template-columns:repeat(2,minmax(0,1fr))}.timer{font-size:22px;min-width:56px}.hud .room{font-size:14px}}
+@media (max-width:600px){.logos img{height:clamp(18px,calc((100vw - 186px)/7.1),32px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -754,6 +755,7 @@ $("#clearBtn").onclick=async()=>{const ok=await dialog({title:t("clearAll"),text
 $("#pinForm").onsubmit=e=>{e.preventDefault();const p=$("#newPin").value.trim();if(!/^\d{4,8}$/.test(p)){$("#pinMsg").textContent=t("pinBad");return}store.set("pin",p);$("#newPin").value="";$("#pinMsg").textContent=t("pinSaved")};
 
 /* misc */
+if(!document.fullscreenEnabled)$("#fsBtn").hidden=true;
 $("#fsBtn").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){}};
 applyLang();show("home");
 }
